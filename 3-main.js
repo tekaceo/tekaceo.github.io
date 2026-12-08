@@ -90,20 +90,26 @@ setLang((qs.get('lang')||store.get('teka-lang','en'))==='ar'?'ar':'en');
    d+=' Q'+cx.toFixed(1)+','+cy.toFixed(1)+' '+b[0].toFixed(1)+','+b[1].toFixed(1);
   }
   let svg='<svg viewBox="0 0 '+W.toFixed(0)+' 56" preserveAspectRatio="none" aria-hidden="true"><defs>';
-  C.forEach((c,i)=>{svg+='<radialGradient id="lh'+i+'"><stop offset="0" stop-color="'+c[0]+'" stop-opacity=".62"/><stop offset=".34" stop-color="'+c[0]+'" stop-opacity=".26"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity="0"/></radialGradient>'});
+  C.forEach((c,i)=>{svg+='<radialGradient id="lh'+i+'">'
+   +'<stop offset="0" stop-color="#fff8ea" stop-opacity=".5"/>'
+   +'<stop offset=".22" stop-color="'+c[0]+'" stop-opacity=".42"/>'
+   +'<stop offset=".55" stop-color="'+c[0]+'" stop-opacity=".13"/>'
+   +'<stop offset="1" stop-color="'+c[0]+'" stop-opacity="0"/></radialGradient>'});
   svg+='</defs><path d="'+d+'" fill="none" stroke="#1f1f1f" stroke-width="2" stroke-linecap="round"/>';
   pts.forEach((p,i)=>{
-   const c=C[i%3], x=p[0].toFixed(1), y=p[1];
+   const c=C[i%3], x=p[0].toFixed(1), cyb=(p[1]+18).toFixed(1);
    const warm=.86+((i*37)%11)/70;              // per-bulb brightness, 0.86 .. 1.0
    const dur=(1.9+((i*53)%9)/9).toFixed(2);    // 1.9s .. 2.8s, never faster than ~1 flash/s
    const cls=(i%4===1)?'lit st':((i%4===3)?'lit fs':'lit');
-   const rb=(4.4+((i*29)%5)/12).toFixed(2);    // slightly different glass sizes
-   const rc=(1.7+((i*17)%4)/6).toFixed(2);     // filament core size
+   const rb=(5.2+((i*29)%5)/12).toFixed(2);    // glass size, 5.2 .. 5.55
+   const rc=(2.1+((i*17)%4)/7).toFixed(2);     // filament core
+   const hx=(p[0]-rb*0.36).toFixed(1), hy=(p[1]+18-rb*0.42).toFixed(1);
    svg+='<g class="'+cls+'" style="--d:'+(i*0.23).toFixed(2)+'s;--t:'+dur+'s;--b:'+warm.toFixed(2)+'">'
-      + '<circle cx="'+x+'" cy="'+(y+18).toFixed(1)+'" r="12.5" fill="url(#lh'+(i%3)+')"/>'
-      + '<rect x="'+(p[0]-2.5).toFixed(1)+'" y="'+(y+2).toFixed(1)+'" width="5" height="7" rx="1.5" fill="#0c0c0c"/>'
-      + '<circle cx="'+x+'" cy="'+(y+17).toFixed(1)+'" r="'+rb+'" fill="'+c[0]+'"/>'
-      + '<circle class="core" cx="'+x+'" cy="'+(y+16.4).toFixed(1)+'" r="'+rc+'" fill="#fffdf5" opacity=".85"/>'
+      + '<circle cx="'+x+'" cy="'+cyb+'" r="'+(+rb+7.6).toFixed(1)+'" fill="url(#lh'+(i%3)+')"/>'
+      + '<rect x="'+(p[0]-2.5).toFixed(1)+'" y="'+(p[1]+4).toFixed(1)+'" width="5" height="8" rx="1.5" fill="#0c0c0c"/>'
+      + '<circle cx="'+x+'" cy="'+cyb+'" r="'+rb+'" fill="'+c[0]+'" fill-opacity=".9" stroke="#ffffff" stroke-opacity=".24" stroke-width=".7"/>'
+      + '<circle class="core" cx="'+x+'" cy="'+(p[1]+17.6).toFixed(1)+'" r="'+rc+'" fill="#fffdf5" opacity=".9"/>'
+      + '<circle cx="'+hx+'" cy="'+hy+'" r="'+(rc*0.5).toFixed(2)+'" fill="#ffffff" opacity=".5"/>'
       + '</g>';
   });
   svg+='</svg>';
