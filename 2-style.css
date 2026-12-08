@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 .tag i{width:8px;height:8px;border-radius:50%;background:var(--ink);animation:blinkc 1.6s infinite}
 h1{font-family:Anton,Impact,"Arial Black",sans-serif;font-size:clamp(4rem,13vw,11rem);line-height:.92;letter-spacing:.01em;margin:26px 0 18px;text-transform:uppercase}
 h1 .line{display:block}
-h1 .outline{color:transparent;-webkit-text-stroke:2px var(--violet);position:relative;animation:flick 6s infinite}
+h1 .outline{color:transparent;-webkit-text-stroke:2px var(--violet);position:relative;animation:neonFlicker 9s steps(1,end) infinite}
 @keyframes flick{0%,92%,100%{text-shadow:0 0 30px rgba(var(--vrgb),.4)}94%{text-shadow:none;opacity:.8}96%{text-shadow:0 0 50px rgba(var(--vrgb),.8);opacity:1}}
 .roles{font-size:clamp(1.25rem,3vw,2.1rem);color:var(--mut)}
 .roles b{color:var(--lime);font-weight:700}
@@ -135,7 +135,7 @@ html[dir=rtl] .nav nav a:not(.pill)::after{transform-origin:right}
 .hero .tag,.hero h1 .line,.hero .roles,.hero .lead,.hero .cta,.hero .photo{animation-fill-mode:both}
 .hero .tag{animation:rise .8s .05s cubic-bezier(.2,.7,.2,1) both}
 .hero h1 .line:nth-child(1){animation:rise .9s .15s cubic-bezier(.2,.7,.2,1) both}
-.hero h1 .line:nth-child(2){animation:rise .9s .3s cubic-bezier(.2,.7,.2,1) both,flick 6s 1.4s infinite}
+.hero h1 .line:nth-child(2){animation:rise .9s .3s cubic-bezier(.2,.7,.2,1) both,neonFlicker 9s steps(1,end) 1.6s infinite}
 .hero .roles{animation:rise .9s .45s cubic-bezier(.2,.7,.2,1) both}
 .hero .lead{animation:rise .9s .55s cubic-bezier(.2,.7,.2,1) both}
 .hero .cta{animation:rise .9s .65s cubic-bezier(.2,.7,.2,1) both}
@@ -193,3 +193,10 @@ footer{padding-bottom:30px}
 /* ---- images must never drag with the finger ---- */
 img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .photo img,.photo .frame{touch-action:pan-y;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+
+/* ---- broken-neon stutter on the outlined TEKA ---- */
+@keyframes neonFlicker{
+ 0%,6.8%,7.4%,8.2%,8.9%,40.6%,41.4%,42.1%,62.6%,63.2%,63.9%,64.6%,65.4%,87.6%,88.4%,89.1%,100%{opacity:1;text-shadow:0 0 30px rgba(var(--vrgb),.42)}
+ 7.1%,8.6%,41%,63.6%,65%,88%{opacity:.42;text-shadow:none}
+ 7.8%,64.2%,88.8%{opacity:.62;text-shadow:0 0 46px rgba(var(--vrgb),.7)}
+}
