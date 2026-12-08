@@ -67,3 +67,41 @@ setLang((qs.get('lang')||store.get('teka-lang','en'))==='ar'?'ar':'en');
    (function step(t){const p=Math.min(1,(t-t0)/1000);b.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step)})(t0)}},{threshold:.6}).observe(b);
  });
 })();
+
+
+// ---- Ramadan bulb string along the top edge: wavy, sagging wire with bulbs ----
+(function(){
+ const box=document.getElementById('lights'); if(!box) return;
+ const C=[['#7F3AED','127,58,237'],['#C6FF34','198,255,52'],['#FF3B5C','255,59,92']];
+ // hand-set, slightly crooked hanging heights (px below the top edge)
+ const Y=[5,11,17,12,6,10,16,21,15,8,4,11,18,13,7,12,17,9];
+ function build(){
+  const W=Math.max(320,box.clientWidth||innerWidth);
+  const n=W<520?13:18, pad=Math.max(14,W*0.025), step=(W-pad*2)/(n-1);
+  const pts=[];
+  for(let i=0;i<n;i++){
+   const x=pad+i*step, jitter=(i%4===1)?1.5:(i%4===3?-1.5:0);
+   pts.push([x, Y[i%Y.length]+jitter]);
+  }
+  let d='M'+pts[0][0].toFixed(1)+','+pts[0][1].toFixed(1);
+  for(let i=0;i<pts.length-1;i++){
+   const a=pts[i], b=pts[i+1];
+   const cx=(a[0]+b[0])/2, cy=Math.max(a[1],b[1])+Math.min(13,step*0.55);
+   d+=' Q'+cx.toFixed(1)+','+cy.toFixed(1)+' '+b[0].toFixed(1)+','+b[1].toFixed(1);
+  }
+  let svg='<svg viewBox="0 0 '+W.toFixed(0)+' 56" preserveAspectRatio="none" aria-hidden="true"><defs>';
+  C.forEach((c,i)=>{svg+='<radialGradient id="lh'+i+'"><stop offset="0" stop-color="'+c[0]+'" stop-opacity=".5"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity="0"/></radialGradient>'});
+  svg+='</defs><path d="'+d+'" fill="none" stroke="#1f1f1f" stroke-width="2" stroke-linecap="round"/>';
+  pts.forEach((p,i)=>{
+   const c=C[i%3], x=p[0].toFixed(1), y=p[1];
+   svg+='<g class="lit" style="animation-delay:'+(i*0.29).toFixed(2)+'s">'
+      + '<circle cx="'+x+'" cy="'+(y+19).toFixed(1)+'" r="15" fill="url(#lh'+(i%3)+')"/>'
+      + '<rect x="'+(p[0]-2.5).toFixed(1)+'" y="'+(y+2).toFixed(1)+'" width="5" height="7" rx="1.5" fill="#0c0c0c"/>'
+      + '<circle cx="'+x+'" cy="'+(y+17).toFixed(1)+'" r="5" fill="'+c[0]+'"/>'
+      + '</g>';
+  });
+  svg+='</svg>';
+  box.innerHTML=svg;
+ }
+ build(); addEventListener('resize',build);
+})();
