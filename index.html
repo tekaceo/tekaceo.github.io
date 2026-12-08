@@ -9,9 +9,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="2-style.css?v=3">
+<link rel="stylesheet" href="2-style.css?v=4">
 </head>
 <body>
+<div class="lights" id="lights" aria-hidden="true"></div>
 <div class="glow" id="glow"></div>
 <div class="noise"></div>
 <canvas id="bg"></canvas>
@@ -41,7 +42,7 @@
       </div>
       <div class="photo reveal d3">
         <div class="frame"></div>
-        <img src="4-photo.jpg" alt="Yoseif Teka" onerror="this.parentNode.style.display='none'">
+        <img src="4-photo.jpg" alt="Yoseif Teka" draggable="false" onerror="this.parentNode.style.display='none'">
         <div class="badge-spin"><svg viewBox="0 0 120 120"><defs><path id="cir" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#cir" id="cirtxt">OPEN TO WORK • LET'S BUILD • OPEN TO WORK • </textPath></text></svg><span class="arrow">&lt;/&gt;</span></div>
       </div>
     </div>
@@ -85,7 +86,6 @@
 <footer>
   <div>&copy; <span id="y"></span> <span data-i="foot">YOSEIF TEKA</span></div>
 </footer>
-<script src="3-main.js?v=3"></script>
-<div class="bulbs" aria-hidden="true"><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:0.00s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:0.28s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:0.56s"></i><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:0.84s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:1.12s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:1.40s"></i><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:1.68s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:1.96s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:2.24s"></i><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:2.52s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:2.80s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:3.08s"></i><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:3.36s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:3.64s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:3.92s"></i><i style="--c:#7F3AED;--g:rgba(127,58,237,.42);--d:4.20s"></i><i style="--c:#C6FF34;--g:rgba(198,255,52,.40);--d:4.48s"></i><i style="--c:#FF3B5C;--g:rgba(255,59,92,.42);--d:4.76s"></i></div>
+<script src="3-main.js?v=4"></script>
 </body>
 </html>
