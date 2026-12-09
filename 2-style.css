@@ -72,7 +72,7 @@ h1 .outline{color:transparent;-webkit-text-stroke:2px var(--violet);position:rel
 .card .n{color:var(--lime);font-family:Anton,sans-serif;letter-spacing:.1em;font-size:1rem}
 .card h3{font-size:1.45rem;margin:14px 0 8px}
 .card p{color:var(--mut)}
-.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .project{display:flex;flex-direction:column;gap:20px}
 .project h3{font-size:1.35rem;margin-bottom:6px}
 .project p{color:var(--mut);margin-bottom:14px}
@@ -206,3 +206,31 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
  7.1%,8.6%,41%,63.6%,65%,88%{opacity:.42;text-shadow:none}
  7.8%,64.2%,88.8%{opacity:.62;text-shadow:0 0 46px rgba(var(--vrgb),.7)}
 }
+
+/* ---- projects + socials (added 9 Dec 2026) ---- */
+.project > div:last-child{display:flex;flex-direction:column;align-items:flex-start}
+.project .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.project .chip{margin:0}
+.project .thumb .ico{opacity:.9}
+.plink{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;color:var(--lime);transition:gap .2s}
+.plink i{font-style:normal;font-size:.85em;transition:transform .2s}
+.plink:hover{gap:12px}
+.plink:hover i{transform:translate(2px,-2px)}
+.socials{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.soc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--ghost);border-radius:99px;padding:11px 20px;font-weight:600;font-size:.9rem;color:var(--txt);transition:transform .2s,border-color .2s,color .2s}
+.soc i{font-style:normal;font-size:.8em;opacity:.7}
+.soc:hover{border-color:var(--lime);color:var(--lime);transform:translateY(-3px)}
+html[dir=rtl] .plink,html[dir=rtl] .soc{letter-spacing:0}
+@media(max-width:900px){.socials{gap:10px}.soc{padding:10px 16px;font-size:.85rem}.work{grid-template-columns:1fr}}
+
+/* project thumbnails: real screenshots */
+.project .thumb{overflow:hidden;padding:0}
+.project .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.project:hover .thumb img{transform:scale(1.05)}
+@media(prefers-reduced-motion:reduce){.project .thumb img,.project:hover .thumb img{transition:none;transform:none}}
+
+/* whole project card is one click target (stretched link), arrow line stays the action */
+.project{cursor:pointer}
+.plink::after{content:"";position:absolute;inset:0;z-index:2;border-radius:18px}
+.plink:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:6px}
+.project:has(.plink:focus-visible){border-color:rgba(var(--vrgb),.65)}
