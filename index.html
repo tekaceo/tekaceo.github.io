@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="2-style.css?v=6">
+<link rel="stylesheet" href="2-style.css?v=7">
 </head>
 <body>
 <div class="lights" id="lights" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
 <header class="nav">
   <a class="logo" href="#top">TEKA<span>_</span></a>
   <nav>
-    <a href="#about" data-i="nav_about">About</a><a href="#skills" data-i="nav_skills">Skills</a><a href="#contact" class="pill" data-i="nav_contact">Contact</a>
+    <a href="#about" data-i="nav_about">About</a><a href="#skills" data-i="nav_skills">Skills</a><a href="#work" data-i="nav_work">Projects</a><a href="#contact" class="pill" data-i="nav_contact">Contact</a>
   </nav>
   <div class="tools">
     <button class="tbtn" id="themeBtn" type="button" aria-label="Switch theme"><i class="sw"></i><span class="lbl" data-i="theme">Theme</span></button>
@@ -34,7 +34,7 @@
       <div class="hero-copy">
         <p class="tag reveal"><i></i> <span data-i="avail">AVAILABLE FOR PROJECTS</span></p>
         <h1 class="reveal d1"><span class="line" data-i="h1a">YOSEIF</span><span class="line outline" data-i="h1b">TEKA</span></h1>
-        <p class="roles reveal d2"><span data-i="im">I'm a</span> <b id="role">Programmer</b><em class="caret"></em></p>
+        <p class="roles reveal d2"><span id="im" data-i="im">I'm a</span> <b id="role">Programmer</b><em class="caret"></em></p>
         <p class="lead reveal d3" data-i="lead">I build things, design ads and grow brands. Learning by doing, shipping real projects.</p>
         <div class="cta reveal d4">
           <a class="btn primary" href="#contact" data-i="hi">Say hi</a>
@@ -77,15 +77,72 @@
     </div>
   </section>
 
+
+  <section id="work" class="sec">
+    <p class="kicker reveal"><b>03</b> <span data-i="k3">Projects</span></p>
+    <div class="work">
+      <article class="project reveal tilt">
+        <div class="thumb"><img class="shot" src="1-noor.jpg" alt="Noor prayer times screen in the app" width="520" height="326" loading="lazy" decoding="async"></div>
+        <div>
+          <h3 data-i="p1t">Noor</h3>
+          <p data-i="p1p">Prayer times, a tasbih counter, adhkar and a Ramadan countdown, as a web app and an Android app.</p>
+          <div class="chips"><span class="chip" data-i="p1c1">Web app</span><span class="chip" data-i="p1c2">Android</span></div>
+          <a class="plink" href="https://tekadev.dev/noor/" target="_blank" rel="noopener"><span data-i="p1a">Open Noor</span> <i>&#8599;</i></a>
+        </div>
+      </article>
+      <article class="project reveal d1 tilt">
+        <div class="thumb"><img class="shot" src="2-sweda.jpg" alt="Sweda clothing label landing page" width="520" height="324" loading="lazy" decoding="async"></div>
+        <div>
+          <h3 data-i="p2t">Sweda</h3>
+          <p data-i="p2p">A clothing label I run with a friend. The site shows the products with shots you can spin 360 degrees.</p>
+          <div class="chips"><span class="chip" data-i="p2c1">Website</span><span class="chip" data-i="p2c2">360 product shots</span></div>
+          <a class="plink" href="https://tekadev.dev/sweda-site/" target="_blank" rel="noopener"><span data-i="p2a">Open Sweda</span> <i>&#8599;</i></a>
+        </div>
+      </article>
+      <article class="project reveal d2 tilt">
+        <div class="thumb"><img class="shot" src="3-tiktok.jpg" alt="TEKA DEV videos on TikTok" width="632" height="450" loading="lazy" decoding="async"></div>
+        <div>
+          <h3 data-i="p3t">TEKA DEV</h3>
+          <p data-i="p3p">My programming page: Python tips and an Arabic Python course, recorded episode by episode.</p>
+          <div class="chips"><span class="chip" data-i="p3c1">TikTok</span><span class="chip" data-i="p3c2">Instagram</span></div>
+          <a class="plink" href="https://www.tiktok.com/@inla" target="_blank" rel="noopener"><span data-i="p3a">Watch on TikTok</span> <i>&#8599;</i></a>
+        </div>
+      </article>
+      <article class="project reveal tilt">
+        <div class="thumb"><img class="shot" src="4-site.jpg" alt="tekadev.dev home page" width="520" height="312" loading="lazy" decoding="async"></div>
+        <div>
+          <h3 data-i="p4t">This site</h3>
+          <p data-i="p4p">The page you are on: hand-built HTML, CSS and JavaScript, with English and Arabic and a colour switch.</p>
+          <div class="chips"><span class="chip" data-i="p4c1">HTML, CSS, JS</span></div>
+          <a class="plink" href="https://tekadev.dev/" target="_blank" rel="noopener"><span data-i="p4a">You are here</span> <i>&#8599;</i></a>
+        </div>
+      </article>
+      <article class="project reveal d1 tilt">
+        <div class="thumb"><img class="shot" src="5-glass.jpg" alt="Teka Glass interactive portfolio" width="400" height="295" loading="lazy" decoding="async"></div>
+        <div>
+          <h3 data-i="p5t">Teka Glass</h3>
+          <p data-i="p5p">An interactive version of this portfolio: a glass card that flips when you tap it, with the work inside.</p>
+          <div class="chips"><span class="chip" data-i="p5c1">Interactive</span></div>
+          <a class="plink" href="https://tekadev.dev/teka-glass/" target="_blank" rel="noopener"><span data-i="p5a">Open Teka Glass</span> <i>&#8599;</i></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section id="contact" class="sec contact">
-    <p class="kicker reveal"><b>03</b> <span data-i="k4">Contact</span></p>
+    <p class="kicker reveal"><b>04</b> <span data-i="k4">Contact</span></p>
     <h2 class="big reveal" data-i="big">LET'S BUILD<br>SOMETHING.</h2>
     <a class="btn primary reveal d1" href="https://wa.me/Iwwl" target="_blank" rel="noopener" data-i="tg">Message me on WhatsApp</a>
+    <div class="socials reveal d2">
+      <a class="soc" href="https://www.tiktok.com/@inla" target="_blank" rel="noopener">TikTok <i>&#8599;</i></a>
+      <a class="soc" href="https://www.instagram.com/teka.dev/" target="_blank" rel="noopener">Instagram <i>&#8599;</i></a>
+      <a class="soc" href="https://github.com/tekaceo" target="_blank" rel="noopener">GitHub <i>&#8599;</i></a>
+    </div>
   </section>
 </main>
 <footer>
   <div>&copy; <span id="y"></span> <span data-i="foot">YOSEIF TEKA</span></div>
 </footer>
-<script src="3-main.js?v=6"></script>
+<script src="3-main.js?v=7"></script>
 </body>
 </html>
