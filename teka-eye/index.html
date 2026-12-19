@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>TEKA DEV — Blue Eye</title>
+<style>
+  :root {
+    --accent: #00c8ff;
+    --iris: #00aaff;
+    --ink: #cfeeff;
+    --dim: #6f87a0;
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #02040a;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    overflow: hidden;
+    padding-bottom: var(--safe-bottom);
+  }
+  #stage {
+    position: relative;
+    margin: 0 auto;
+    width: min(100vw, 540px, calc(100vh * 0.62));
+    width: min(100vw, 540px, calc(100dvh * 0.62));
+    height: calc(100vh - var(--safe-bottom));
+    height: calc(100dvh - var(--safe-bottom));
+    background: #000;
+    overflow: hidden;
+  }
+  @media (min-width: 600px) {
+    #stage { border-left: 1px solid #0d1b2e; border-right: 1px solid #0d1b2e; }
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  /* شاشة البداية / الإعادة */
+  #overlay {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s;
+  }
+  #overlay.hidden { opacity: 0; visibility: hidden; }
+  #brand {
+    position: absolute;
+    top: max(env(safe-area-inset-top, 0px), 14px);
+    left: 0; right: 0;
+    text-align: center;
+  }
+  #brand .name {
+    direction: ltr;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 21px; font-weight: 700;
+    letter-spacing: .38em; text-indent: .38em;
+    color: var(--ink);
+    text-shadow: 0 0 18px rgba(0,170,255,.75), 0 0 46px rgba(0,170,255,.35);
+  }
+  #brand .sub {
+    direction: ltr;
+    margin-top: 6px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px; letter-spacing: .14em;
+    color: #5b7a96;
+  }
+  #startWrap {
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(var(--eye-h, 58%) * 0.80);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 0 20px;
+  }
+  #startBtn {
+    pointer-events: auto;
+    min-height: 58px;
+    padding: 14px 38px;
+    font: inherit; font-size: 20px; font-weight: 700;
+    color: #e6f7ff;
+    background: rgba(0, 42, 84, .58);
+    border: 1.5px solid var(--iris);
+    border-radius: 999px;
+    box-shadow: 0 0 26px rgba(0,170,255,.38), inset 0 0 18px rgba(0,170,255,.18);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .2s ease;
+  }
+  #startBtn:active { transform: scale(.96); }
+  #startBtn:focus-visible, #restartBtn:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px;
+  }
+  #hint { font-size: 13px; color: var(--dim); text-align: center; }
+
+  #restartBtn {
+    position: absolute;
+    top: max(env(safe-area-inset-top, 0px), 10px);
+    inset-inline-end: 12px;
+    width: 40px; height: 40px; min-height: 40px;
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 19px; line-height: 1;
+    color: #9fdcff;
+    background: rgba(0, 30, 62, .5);
+    border: 1px solid rgba(0,170,255,.55);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  #restartBtn.show { display: flex; }
+  #restartBtn:active { transform: scale(.94); }
+  @media (prefers-reduced-motion: reduce) {
+    #overlay, #startBtn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="screen" dir="ltr" aria-label="عين TEKA DEV الزرقا مرسومة بحروف ASCII، وتحتها شاشة كود teka_eye.py"></canvas>
+
+  <div id="overlay">
+    <div id="brand">
+      <div class="name">TEKA DEV</div>
+      <div class="sub">teka_eye.py · ascii · live</div>
+    </div>
+    <div id="startWrap">
+      <button id="startBtn" type="button">شغّل العين <span aria-hidden="true">▶</span></button>
+      <div id="hint">14 ثانية — ارفع الصوت، فيه نبض قلب</div>
+    </div>
+  </div>
+
+  <button id="restartBtn" type="button" aria-label="إعادة التشغيل" title="إعادة التشغيل">↻</button>
+</main>
+
+<script>
+"use strict";
+/* =========================================================================
+   teka_eye.py — نسخة المتصفح
+   نفس معادلات وتوقيتات وألوان سكربت البايثون الأصلي، مرسومة لايف على
+   Canvas: عين ASCII زرقا نيون + شريط HUD + شاشة كود + صوت WebAudio.
+   مفيش صور ولا فيديو ولا مكتبات — كل فريم بيتحسب ويترسم بالكود.
+   ========================================================================= */
+
+// ---------------------------------------------------------------- الإعدادات
+var FPS = 30;
+var DURATION = 14.0;
+var COLS = 154, ROWS = 96;                 // شبكة حروف الـ ASCII (زي الأصلي)
+var GLYPH_RAMP = " .,:;!+*#%@";            // من الأهدى للأقوى
+var SCRAMBLE = "01@#$%&*/\\|<>=+";
+
+var COL_SCLERA = [215, 235, 255];          // بياض مزرق
+var COL_IRIS = [0, 170, 255];              // أزرق نيون TEKA DEV
+var COL_IRIS_DARK = [0, 40, 110];
+var COL_VEIN = [0, 200, 255];
+var COL_BLOOD = [0, 220, 255];             // الدموع الزرقا
+var COL_LASH = [8, 18, 38];
+var COL_SKIN = [18, 34, 66];
+var COL_ACCENT = [0, 200, 255];
+var ACCENT_CSS = "#00c8ff";
+
+var BLOOM_STRENGTH = 0.70;
+var SCANLINE_STRENGTH = 0.22;
+
+// توقيتات الأحداث (بالثواني) — من السكربت الأصلي بالحرف
+var BLINKS = [2.05, 5.72, 8.26];
+var TEARS_AT = [4.70, 5.50, 6.75, 8.00];
+var TEAR_XS = [-0.52, -0.18, 0.22, 0.55];
+var GLITCHES = [0.22, 2.92, 4.27, 6.22, 8.85, 11.04];
+var T_SQUINT = [4.85, 5.45];
+var T_VORTEX = 9.65;                       // القزحية تبقى دوّامة
+var T_BLACK = 11.20;                       // السواد / signal lost
+var T_JUMP = 11.65;                        // العين ترجع قريبة جدًا
+var T_SHUT = 13.52;                        // العين تقفل فجأة
+
+var GAZE_KEYS = [
+  [0.00, 0.10, 0.00], [0.70, 0.55, 0.05], [1.60, 0.30, -0.10],
+  [2.60, -0.55, 0.18], [3.60, -0.75, 0.25], [4.40, 0.00, 0.00],
+  [5.60, 0.25, -0.15], [6.80, 0.45, -0.30], [7.80, 0.60, -0.10],
+  [8.80, 0.35, 0.10], [9.65, 0.00, 0.00], [11.65, 0.00, 0.00],
+  [14.00, 0.10, 0.00]
+];
+
+var MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+
+// ------------------------------------------------------- أدوات رياضية صغيرة
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+function smoothstep(a, b, x) {
+  var t = b > a ? clamp01((x - a) / (b - a)) : 1;
+  return t * t * (3 - 2 * t);
+}
+function bump(center, width, t) {
+  var d = Math.abs(t - center) / width;
+  return Math.exp(-d * d * 3.0);
+}
+function gazeAt(t) {
+  for (var i = 0; i < GAZE_KEYS.length - 1; i++) {
+    var a = GAZE_KEYS[i], b = GAZE_KEYS[i + 1];
+    if (t >= a[0] && t <= b[0]) {
+      var k = smoothstep(a[0], b[0], t);
+      return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    }
+  }
+  var last = GAZE_KEYS[GAZE_KEYS.length - 1];
+  return [last[1], last[2]];
+}
+function eyelidOpen(t) {
+  var open = 1.0, i;
+  for (i = 0; i < BLINKS.length; i++) open -= 0.96 * bump(BLINKS[i], 0.09, t);
+  var squint = smoothstep(T_SQUINT[0], T_SQUINT[0] + 0.25, t) *
+               (1 - smoothstep(T_SQUINT[1], T_SQUINT[1] + 0.7, t));
+  open -= 0.55 * squint;
+  if (t >= T_SHUT) open *= 1 - smoothstep(T_SHUT, T_SHUT + 0.12, t);
+  return clamp01(open);
+}
+function beatTimes() {                     // 54 ← 120 نبضة/دقيقة
+  var times = [], t = 0.35;
+  while (t < DURATION) {
+    var bpm = 54 + 66 * smoothstep(2.5, 11.0, t);
+    times.push(t);
+    t += 60.0 / bpm;
+  }
+  return times;
+}
+var BEATS = beatTimes();
+function heartbeatPulse(t) {               // نبضة مزدوجة lub-dub
+  if (t >= T_BLACK && t < T_JUMP) return 0;
+  var p = 0;
+  for (var i = 0; i < BEATS.length; i++) {
+    var bt = BEATS[i];
+    if (t >= bt && t < bt + 0.55) {
+      var a = (t - bt) / 0.07, b = (t - bt - 0.19) / 0.06;
+      p += Math.exp(-a * a) + 0.55 * Math.exp(-b * b);
+    }
+  }
+  return Math.min(p, 1.2);
+}
+// مولّد عشوائي ببذرة ثابتة — نفس فكرة numpy default_rng في الأصلي
+function mulberry32(seed) {
+  var s = seed >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    var z = s;
+    z = Math.imul(z ^ (z >>> 15), z | 1);
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ------------------------------------------------------------- شبكة الحروف
+// X من -1 لـ 1 أفقيًا، و Y بنفس المقياس رأسيًا (نفس حساب الأصلي بالظبط)
+var XS = new Float32Array(COLS), YS = new Float32Array(ROWS);
+(function () {
+  var c, r;
+  for (c = 0; c < COLS; c++) XS[c] = (c - (COLS - 1) / 2) / (COLS / 2);
+  var yScale = (1152 / ROWS) / (1080 / COLS);   // EYE_ZONE_H / WIDTH الأصليين
+  for (r = 0; r < ROWS; r++) YS[r] = (r - (ROWS - 1) / 2) / (COLS / 2) * yScale;
+})();
+var NOISE = new Float32Array(COLS * ROWS);
+(function () {
+  var rng = mulberry32(7);
+  for (var i = 0; i < NOISE.length; i++) NOISE[i] = rng();
+})();
+
+// بافرات معاد استخدامها كل فريم (من غير تخصيص ذاكرة جديد)
+var BR = new Float32Array(COLS * ROWS);    // السطوع
+var CR = new Uint8ClampedArray(COLS * ROWS);
+var CG = new Uint8ClampedArray(COLS * ROWS);
+var CB = new Uint8ClampedArray(COLS * ROWS);
+var LID = new Float32Array(COLS);
+
+function setCell(i, bright, col) {
+  BR[i] = bright; CR[i] = col[0]; CG[i] = col[1]; CB[i] = col[2];
+}
+
+function eyeGrid(t) {
+  BR.fill(0);
+  if (t >= T_BLACK && t < T_JUMP) return;  // سواد تام
+
+  var jump = t >= T_JUMP;
+  var scale = jump ? 2.15 : 1.0;           // الزوم المفاجئ
+  var open = eyelidOpen(t);
+  var gaze = gazeAt(t), gx = gaze[0], gy = gaze[1];
+  var pulse = heartbeatPulse(t);
+  var dread = 0.35 + 0.65 * smoothstep(2.0, 10.0, t);
+
+  var halfW = 0.94 * scale;
+  var halfH = 0.46 * scale * Math.max(open, 0.015);
+  var c, r, i, x, y;
+  for (c = 0; c < COLS; c++) {             // شكل اللوزة لكل عمود
+    var q = XS[c] / halfW;
+    LID[c] = halfH * Math.pow(Math.max(0, 1 - q * q), 0.62);
+  }
+
+  var irisCx = gx * 0.42 * scale, irisCy = gy * 0.16 * scale;
+  var irisR = 0.295 * scale * (1 + 0.035 * pulse);
+  var pupilR = 0.115 * scale * (1 + 0.10 * pulse);
+  var vortex = t >= T_VORTEX && !jump;
+
+  for (r = 0; r < ROWS; r++) {
+    y = YS[r];
+    var absY = Math.abs(y);
+    for (c = 0; c < COLS; c++) {
+      x = XS[c];
+      var lid = LID[c];
+      var absX = Math.abs(x);
+      var inside = absY < lid && absX < halfW;
+      var rim = Math.abs(absY - lid) < 0.028 * scale && absX < halfW * 1.02;
+      if (!inside && !rim && !(absY < lid * 1.9 + 0.05 && absX < halfW * 1.04)) continue;
+      i = r * COLS + c;
+
+      if (!inside) {
+        if (absY < lid * 1.9 + 0.05 && absX < halfW * 1.04) {
+          // الجلد والطيات حوالين العين (خافت)
+          var folds = 0.5 + 0.5 * Math.sin(y * 55 + absX * 9);
+          setCell(i, 0.10 + 0.13 * folds, COL_SKIN);
+        }
+      } else {
+        // بياض العين مع تظليل عند الأطراف
+        var sx = Math.min(1, absX / halfW);
+        var sy = Math.min(1, absY / Math.max(halfH, 0.02));
+        var shade = 1 - 0.45 * sx * sx - 0.25 * sy * sy;
+        setCell(i, 0.92 * shade, COL_SCLERA);
+
+        // عروق مموّجة بتظهر أكتر عند الأطراف وكل ما الوقت يعدي
+        if (absX > 0.34 * scale) {
+          var veinWave = Math.sin(x * 26 + Math.sin(y * 40) * 2.2 + NOISE[i] * 3) *
+                         Math.sin(y * 34 + Math.sin(x * 18) * 2.0);
+          if (veinWave > 0.86) setCell(i, 0.55 + 0.3 * dread, COL_VEIN);
+        }
+
+        var dx = x - irisCx, dy = y - irisCy;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < irisR) {
+          var angle = Math.atan2(dy, dx);
+          var stripes = 0.78 + 0.34 * Math.sin(angle * 46 + dist * 30);
+          var radial = 0.72 + 0.38 * clamp01(1 - dist / Math.max(irisR, 1e-6));
+          var irisBright = stripes * radial;
+          if (vortex) {                    // دوّامة منوّمة
+            var spiral = 0.5 + 0.5 * Math.sin(angle * 3 + dist * 95 - t * 14);
+            irisBright = 0.25 + 0.95 * spiral * radial;
+          }
+          var mix = clamp01(irisBright);
+          BR[i] = Math.max(0.08, Math.min(1, irisBright));
+          CR[i] = COL_IRIS_DARK[0] * (1 - mix) + COL_IRIS[0] * mix;
+          CG[i] = COL_IRIS_DARK[1] * (1 - mix) + COL_IRIS[1] * mix;
+          CB[i] = COL_IRIS_DARK[2] * (1 - mix) + COL_IRIS[2] * mix;
+
+          if (jump) {
+            // بؤبؤ شقّي عمودي زي الزواحف
+            var w = 0.035 * Math.max(0, 1 - (dy / 0.34) * (dy / 0.34));
+            if (Math.abs(dx) < w) { BR[i] = 0.02; CR[i] = CG[i] = CB[i] = 0; }
+          } else if (dist < pupilR) {
+            BR[i] = 0.03; CR[i] = CG[i] = CB[i] = 0;
+          }
+          if (!jump) {                     // لمعة الضوء في البؤبؤ
+            var gdx = dx + 0.05, gdy = dy + 0.06;
+            if (Math.sqrt(gdx * gdx + gdy * gdy) < 0.028) {
+              BR[i] = 1.0; CR[i] = CG[i] = CB[i] = 255;
+            }
+          }
+        }
+        // حلقة غامقة حوالين القزحية
+        if (Math.abs(dist - irisR) < 0.018 * scale) setCell(i, 0.16, COL_IRIS_DARK);
+      }
+
+      if (rim) {                           // رموش وحافة جفن غامقة
+        setCell(i, 0.30, COL_LASH);
+        if (NOISE[i] > 0.45 && y < 0) BR[i] = 0.55;
+      }
+    }
+  }
+
+  // دموع زرقا: بتنزل من الجفن اللي تحت وبتطول مع الوقت
+  for (var k = 0; k < TEARS_AT.length; k++) {
+    if (t < TEARS_AT[k]) continue;
+    var tx = TEAR_XS[k];
+    var length = Math.min(0.62, (t - TEARS_AT[k]) * 0.30) * (jump ? 1.6 : 1.0);
+    var top = halfH * Math.pow(Math.max(0, 1 - (tx / halfW) * (tx / halfW)), 0.62);
+    for (r = 0; r < ROWS; r++) {
+      y = YS[r];
+      var inDrip = y > top && y < top + length;
+      var inBead = Math.abs(y - top - length) < 0.02;
+      if (!inDrip && !inBead) continue;
+      for (c = 0; c < COLS; c++) {
+        var d = Math.abs(XS[c] - tx * scale);
+        i = r * COLS + c;
+        if (inDrip && d < 0.011) setCell(i, 0.85, COL_BLOOD);
+        if (inBead && d < 0.02) setCell(i, 1.0, COL_BLOOD);
+      }
+    }
+  }
+
+  // بعد ما العين تقفل: خط أزرق رفيع وآثار الدموع بس
+  if (t >= T_SHUT) {
+    for (i = 0; i < BR.length; i++) BR[i] = BR[i] > 0.8 ? BR[i] * 0.8 : 0;
+    for (r = 0; r < ROWS; r++) {
+      if (Math.abs(YS[r]) < 0.012) {
+        for (c = 0; c < COLS; c++) setCell(r * COLS + c, 0.65, COL_ACCENT);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------- شاشة الكود تحت
+// مقتطف مختصر من teka_eye.py نفسه، بيتحرك لفوق طول الأنيميشن
+var CODE_TEXT = [
+'#!/usr/bin/env python3',
+'# teka_eye.py - TEKA DEV',
+'# neon blue ASCII eye + code screen + heartbeat',
+'',
+'import math',
+'import os',
+'import subprocess',
+'import wave',
+'import numpy as np',
+'from PIL import Image, ImageDraw, ImageFilter',
+'',
+'WIDTH, HEIGHT = 1080, 1920',
+'FPS = 30',
+'DURATION = 14.0',
+'EYE_ZONE_H = 1152',
+'HUD_H = 40',
+'COLS, ROWS = 154, 96',
+'GLYPH_RAMP = " .,:;!+*#%@"',
+'',
+'COL_SCLERA = (215, 235, 255)',
+'COL_IRIS = (0, 170, 255)      # TEKA DEV neon',
+'COL_IRIS_DARK = (0, 40, 110)',
+'COL_VEIN = (0, 200, 255)',
+'COL_BLOOD = (0, 220, 255)',
+'COL_LASH = (8, 18, 38)',
+'COL_SKIN = (18, 34, 66)',
+'BLOOM_STRENGTH = 0.70',
+'SCANLINE_STRENGTH = 0.22',
+'',
+'BLINKS = (2.05, 5.72, 8.26)',
+'TEARS_AT = (4.70, 5.50, 6.75, 8.00)',
+'GLITCHES = (0.22, 2.92, 4.27, 6.22, 8.85, 11.04)',
+'T_SQUINT = (4.85, 5.45)',
+'T_VORTEX = 9.65      # iris becomes a vortex',
+'T_BLACK = 11.20      # signal lost',
+'T_JUMP = 11.65       # jump scare',
+'T_SHUT = 13.52       # the eye shuts',
+'',
+'GAZE_KEYS = [',
+'    (0.00, 0.10, 0.00), (0.70, 0.55, 0.05),',
+'    (1.60, 0.30, -0.10), (2.60, -0.55, 0.18),',
+'    (3.60, -0.75, 0.25), (4.40, 0.00, 0.00),',
+'    (5.60, 0.25, -0.15), (6.80, 0.45, -0.30),',
+'    (7.80, 0.60, -0.10), (8.80, 0.35, 0.10),',
+'    (9.65, 0.00, 0.00), (11.65, 0.00, 0.00),',
+']',
+'',
+'def clamp01(x):',
+'    return max(0.0, min(1.0, x))',
+'',
+'def smoothstep(a, b, x):',
+'    t = clamp01((x - a) / (b - a))',
+'    return t * t * (3 - 2 * t)',
+'',
+'def bump(center, width, t):',
+'    d = abs(t - center) / width',
+'    return math.exp(-d * d * 3.0)',
+'',
+'def gaze_at(t):',
+'    for (t0, x0, y0), (t1, x1, y1) in zip(GAZE_KEYS, GAZE_KEYS[1:]):',
+'        if t0 <= t <= t1:',
+'            k = smoothstep(t0, t1, t)',
+'            return x0 + (x1 - x0) * k, y0 + (y1 - y0) * k',
+'',
+'def eyelid_open(t):',
+'    open_amt = 1.0',
+'    for b in BLINKS:',
+'        open_amt -= 0.96 * bump(b, 0.09, t)',
+'    squint = smoothstep(4.85, 5.10, t)',
+'    open_amt -= 0.55 * squint',
+'    if t >= T_SHUT:',
+'        open_amt *= 1 - smoothstep(T_SHUT, 13.64, t)',
+'    return clamp01(open_amt)',
+'',
+'def heartbeat_pulse(t):   # lub-dub',
+'    if T_BLACK <= t < T_JUMP:',
+'        return 0.0',
+'    for bt in BEATS:',
+'        p += math.exp(-((t - bt) / 0.07) ** 2)',
+'    return min(p, 1.2)',
+'',
+'def eye_grid(t):',
+'    if T_BLACK <= t < T_JUMP:',
+'        return bright, color    # signal lost',
+'    jump = t >= T_JUMP',
+'    scale = 2.15 if jump else 1.0',
+'    half_w = 0.94 * scale',
+'    half_h = 0.46 * scale * max(open_amt, 0.015)',
+'    lid = half_h * np.power(1 - (X / half_w) ** 2, 0.62)',
+'    inside = (np.abs(Y) < lid) & (np.abs(X) < half_w)',
+'    bright[inside] = 0.92 * shade[inside]',
+'    color[inside] = COL_SCLERA',
+'    vein_wave = np.sin(X * 26 + np.sin(Y * 40) * 2.2)',
+'    veins = inside & (vein_wave > 0.86)',
+'    color[veins] = COL_VEIN',
+'    dist = np.sqrt(dx * dx + dy * dy)',
+'    angle = np.arctan2(dy, dx)',
+'    iris_r = 0.295 * scale * (1 + 0.035 * pulse)',
+'    stripes = 0.78 + 0.34 * np.sin(angle * 46)',
+'    if t >= T_VORTEX and not jump:',
+'        spiral = 0.5 + 0.5 * np.sin(angle * 3 - t * 14)',
+'        iris_bright = 0.25 + 0.95 * spiral',
+'    if jump:                    # reptile slit',
+'        bright[slit] = 0.02',
+'    for start, tx in zip(TEARS_AT, tear_xs):',
+'        length = min(0.62, (t - start) * 0.30)',
+'        bright[drip] = 0.85',
+'        color[drip] = COL_BLOOD',
+'    return bright, color',
+'',
+'def render_eye_zone(t, frame_no):',
+'    bright, color = eye_grid(t)',
+'    glitch = max(bump(g, 0.045, t) for g in GLITCHES)',
+'    chars = np.array(list(GLYPH_RAMP))[char_idx]',
+'    img = img + glow * BLOOM_STRENGTH',
+'    return img, glyph_count',
+'',
+'def status_at(t):',
+'    if T_BLACK <= t < T_JUMP:',
+'        return "signal lost"',
+'    if t >= T_JUMP:',
+'        return "WATCHING"',
+'    if t >= 9.2:',
+'        return "anomaly"',
+'    return "running"',
+'',
+'def synth_audio(path):',
+'    sr = 44100',
+'    audio = 0.16 * np.sin(2 * np.pi * 73.42 * t)',
+'    audio += 0.10 * np.sin(2 * np.pi * 110.0 * t)',
+'    for bt in BEATS:            # heartbeat lub-dub',
+'        audio[start:start + length] += 0.85 * np.sin(56 * seg_t)',
+'    audio[int(T_BLACK * sr):int(T_JUMP * sr)] = 0',
+'    for hit_t, amp, freq in ((T_JUMP, 1.0, 42), (T_SHUT, 0.7, 60)):',
+'',
+'def main():',
+'    for frame_no in range(int(FPS * DURATION)):',
+'        t = frame_no / FPS',
+'        eye_img, glyphs = render_eye_zone(t, frame_no)',
+'        draw_hud_and_editor(frame, t, frame_no, glyphs)',
+'    print("TEKA DEV - done")',
+'',
+'if __name__ == "__main__":',
+'    main()'
+].join("\n");
+
+var KEYWORDS = {};
+"def return for while if elif else import from class in not and or None True False"
+  .split(" ").forEach(function (w) { KEYWORDS[w] = 1; });
+var TOKEN_RE = /(#[^\n]*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+\.?\d*\b)|([A-Za-z_][A-Za-z0-9_]*)/g;
+
+function highlightLine(line) {
+  var parts = [], pos = 0, m;
+  TOKEN_RE.lastIndex = 0;
+  while ((m = TOKEN_RE.exec(line)) !== null) {
+    if (m.index > pos) parts.push([line.slice(pos, m.index), "rgb(190,195,205)"]);
+    var color;
+    if (m[1]) color = "rgb(105,115,130)";            // تعليق
+    else if (m[2]) color = "rgb(150,220,150)";       // نص
+    else if (m[3]) color = "rgb(255,170,90)";        // رقم
+    else if (KEYWORDS[m[4]]) color = "rgb(200,140,255)";
+    else if (m[4] && m[4][0] >= "A" && m[4][0] <= "Z") color = "rgb(110,210,235)";
+    else color = "rgb(215,220,230)";
+    parts.push([m[0], color]);
+    pos = m.index + m[0].length;
+    if (m[0].length === 0) TOKEN_RE.lastIndex++;
+  }
+  if (pos < line.length) parts.push([line.slice(pos), "rgb(190,195,205)"]);
+  return parts;
+}
+var CODE_LINES = CODE_TEXT.split("\n").map(highlightLine);
+
+function statusAt(t) {
+  if (t >= T_BLACK && t < T_JUMP) return ["● signal lost", ACCENT_CSS];
+  if (t >= T_JUMP) return ["● WATCHING", ACCENT_CSS];
+  if (t >= 9.2) return ["● anomaly", "rgb(255,170,90)"];
+  return ["● running · 30 fps", "rgb(120,220,140)"];
+}
+
+// ------------------------------------------------------------------- الرسم
+var stage = document.getElementById("stage");
+var canvas = document.getElementById("screen");
+var ctx = canvas.getContext("2d");
+var eyeCanvas = document.createElement("canvas");
+var eyeCtx = eyeCanvas.getContext("2d");
+var glowCanvas = document.createElement("canvas");
+var glowCtx = glowCanvas.getContext("2d");
+
+var W = 0, H = 0, DPR = 1, eyeH = 0, hudH = 34;
+var colorCache = new Map();
+function rgb(r, g, b) {
+  var key = (r << 16) | (g << 8) | b;
+  var v = colorCache.get(key);
+  if (!v) { v = "rgb(" + r + "," + g + "," + b + ")"; colorCache.set(key, v); }
+  return v;
+}
+
+function layout() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);   // حاد بس من غير ما نرهق الآيفون
+  eyeH = Math.max(H * 0.44, Math.min(W * 1152 / 1080, H * 0.60));
+  hudH = Math.max(30, Math.min(38, W * 0.088));
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  eyeCanvas.width = Math.round(W * DPR); eyeCanvas.height = Math.round(eyeH * DPR);
+  glowCanvas.width = Math.max(2, Math.round(W / 6));
+  glowCanvas.height = Math.max(2, Math.round(eyeH / 6));
+  stage.style.setProperty("--eye-h", eyeH + "px");
+}
+
+var rowShift = new Int16Array(ROWS);
+
+function drawEye(t, frameNo) {
+  eyeGrid(t);
+  var glitch = 0, i;
+  for (i = 0; i < GLITCHES.length; i++) glitch = Math.max(glitch, bump(GLITCHES[i], 0.045, t));
+
+  rowShift.fill(0);
+  var rng = mulberry32(frameNo * 2654435761 + 97);
+  if (glitch > 0.25) {                   // إزاحة صفوف وقت الجليتش
+    var n = Math.floor(14 * glitch);
+    for (i = 0; i < n; i++) {
+      rowShift[Math.floor(rng() * ROWS)] = Math.floor(rng() * 19) - 9;
+    }
+  }
+
+  var e = eyeCtx;
+  e.setTransform(DPR, 0, 0, DPR, 0, 0);
+  e.fillStyle = "#000";
+  e.fillRect(0, 0, W, eyeH);
+  var cellW = W / COLS, cellH = eyeH / ROWS;
+  e.font = "700 " + (cellH * 1.08).toFixed(2) + "px " + MONO;
+  e.textAlign = "center";
+  e.textBaseline = "middle";
+
+  var glyphs = 0, lastColor = "";
+  var scrambleP = glitch > 0.25 ? 0.10 * glitch : 0;
+  for (var r = 0; r < ROWS; r++) {
+    var shift = rowShift[r];
+    var cy = (r + 0.5) * cellH;
+    for (var c = 0; c < COLS; c++) {
+      var sc = ((c - shift) % COLS + COLS) % COLS;
+      var idx = r * COLS + sc;
+      var b = BR[idx];
+      if (b <= 0.03) continue;
+      glyphs++;
+      var ci = Math.max(0, Math.min(GLYPH_RAMP.length - 1,
+                                    Math.floor(b * (GLYPH_RAMP.length - 1))));
+      var ch = GLYPH_RAMP[ci];
+      if (scrambleP && rng() < scrambleP) {
+        ch = SCRAMBLE[Math.floor(rng() * SCRAMBLE.length)];
+      }
+      if (ch === " ") continue;
+      var s = 0.55 + 0.65 * b;
+      var col = rgb(Math.min(255, Math.round(CR[idx] * s)),
+                    Math.min(255, Math.round(CG[idx] * s)),
+                    Math.min(255, Math.round(CB[idx] * s)));
+      if (col !== lastColor) { e.fillStyle = col; lastColor = col; }
+      e.fillText(ch, (c + 0.5) * cellW, cy);
+    }
+  }
+
+  // تركيب منطقة العين: الأصل + فصل ألوان الجليتش + scanlines + توهج
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, eyeH);
+  ctx.drawImage(eyeCanvas, 0, 0, W, eyeH);
+  if (glitch > 0.25) {
+    var off = 3.5 * glitch;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(eyeCanvas, off, 0, W, eyeH);
+    ctx.drawImage(eyeCanvas, -off, 0, W, eyeH);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  }
+  ctx.fillStyle = "rgba(0,0,0," + (SCANLINE_STRENGTH + 0.06) + ")";
+  for (var y = 1; y < eyeH; y += 3) ctx.fillRect(0, y, W, 1);
+
+  // التوهج: تصغير العين وبعدين تكبيرها تاني = blur رخيص وسريع على سفاري
+  glowCtx.globalCompositeOperation = "source-over";
+  glowCtx.fillStyle = "#000";
+  glowCtx.fillRect(0, 0, glowCanvas.width, glowCanvas.height);
+  glowCtx.drawImage(eyeCanvas, 0, 0, glowCanvas.width, glowCanvas.height);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.globalAlpha = BLOOM_STRENGTH;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(glowCanvas, 0, 0, W, eyeH);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  return glyphs;
+}
+
+function drawHudAndEditor(t, frameNo, glyphCount) {
+  var hudY = eyeH;
+  var hudFont = Math.max(9.5, Math.min(12, W * 0.026));
+  ctx.fillStyle = "rgb(5,5,8)";
+  ctx.fillRect(0, hudY, W, hudH);
+  ctx.fillStyle = ACCENT_CSS;
+  ctx.fillRect(0, hudY + hudH - 3, W * clamp01(t / DURATION), 3);
+
+  ctx.font = hudFont + "px " + MONO;
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgb(200,205,215)";
+  var frameStr = ("00" + frameNo).slice(-3);
+  var tStr = t.toFixed(2);
+  if (tStr.length < 5) tStr = "0" + tStr;
+  ctx.fillText("frame " + frameStr + "  glyphs " + glyphCount.toLocaleString("en-US") +
+               "  t " + tStr + "s", 12, hudY + hudH / 2 - 1);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "rgb(140,148,160)";
+  ctx.fillText(COLS + "x" + ROWS + " ascii · " + FPS + " fps", W - 12, hudY + hudH / 2 - 1);
+
+  // شاشة الكود
+  var top = hudY + hudH;
+  var titleH = Math.max(34, Math.min(42, W * 0.105));
+  ctx.fillStyle = "rgb(10,12,17)";
+  ctx.fillRect(0, top, W, H - top);
+  ctx.fillStyle = "rgb(16,19,26)";
+  ctx.fillRect(0, top, W, titleH);
+  var dots = ["rgb(255,95,86)", "rgb(255,189,46)", "rgb(39,201,63)"];
+  for (var d = 0; d < 3; d++) {
+    ctx.fillStyle = dots[d];
+    ctx.beginPath();
+    ctx.arc(18 + d * 20, top + titleH / 2, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  var titleFont = Math.max(10, Math.min(12.5, W * 0.029));
+  ctx.font = titleFont + "px " + MONO;
+  ctx.textAlign = "left";
+  ctx.fillStyle = "rgb(220,225,235)";
+  ctx.fillText("teka_eye.py — TEKA DEV", 76, top + titleH / 2 + 0.5);
+  var st = statusAt(t);
+  ctx.textAlign = "right";
+  ctx.fillStyle = st[1];
+  ctx.fillText(st[0], W - 12, top + titleH / 2 + 0.5);
+
+  // الكود بيتحرك لفوق، والسطر الحالي مظلّل
+  var codeFont = Math.max(10, Math.min(12.5, W * 0.027));
+  var lineH = codeFont * 1.45;
+  var codeTop = top + titleH + 6;
+  var visible = Math.max(1, Math.floor((H - codeTop) / lineH));
+  var scroll = (t / DURATION) * Math.max(1, CODE_LINES.length - visible);
+  var first = Math.floor(scroll), frac = scroll - first;
+  var anchor = Math.floor(visible * 0.34);
+  var charW = codeFont * 0.6;
+  ctx.font = codeFont + "px " + MONO;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, codeTop - 4, W, H - codeTop + 4);
+  ctx.clip();
+  for (var row = 0; row <= visible; row++) {
+    var idx = first + row;
+    if (idx >= CODE_LINES.length) break;
+    var y = codeTop + row * lineH - frac * lineH;
+    if (row === anchor) {
+      ctx.fillStyle = "rgb(13,28,48)";
+      ctx.fillRect(0, y - 2, W, lineH - 1);
+      ctx.fillStyle = ACCENT_CSS;
+      ctx.fillRect(0, y - 2, 3, lineH - 1);
+    }
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgb(90,98,112)";
+    ctx.fillText(String(idx + 1), 36, y + lineH / 2 - 1);
+    ctx.textAlign = "left";
+    var x = 48;
+    var parts = CODE_LINES[idx];
+    for (var p = 0; p < parts.length; p++) {
+      if (x > W - 6) break;
+      ctx.fillStyle = parts[p][1];
+      ctx.fillText(parts[p][0], x, y + lineH / 2 - 1);
+      x += parts[p][0].length * charW;
+    }
+  }
+  ctx.restore();
+}
+
+var currentT = 0;
+function drawFrame(t) {
+  currentT = t;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  var frameNo = Math.min(Math.floor(t * FPS), FPS * DURATION - 1);
+  var glyphs = drawEye(t, frameNo);
+  drawHudAndEditor(t, frameNo, glyphs);
+}
+
+// -------------------------------------------- الصوت: درون + نبض + ضربات
+var audioCtx = null, liveBus = null, liveSources = [], noiseBuffer = null;
+
+function stopAudio() {
+  liveSources.forEach(function (s) { try { s.stop(); } catch (e) {} });
+  liveSources = [];
+  if (liveBus) { try { liveBus.disconnect(); } catch (e) {} liveBus = null; }
+}
+
+function scheduleAudio(startAt) {
+  var ac = audioCtx;
+  var bus = ac.createGain();               // خط زمني: صمت تام في السواد
+  bus.gain.setValueAtTime(1, startAt);
+  bus.gain.setValueAtTime(1, startAt + T_BLACK - 0.005);
+  bus.gain.linearRampToValueAtTime(0, startAt + T_BLACK);
+  bus.gain.setValueAtTime(0, startAt + T_JUMP - 0.005);
+  bus.gain.linearRampToValueAtTime(1, startAt + T_JUMP);
+  bus.gain.setValueAtTime(1, startAt + 13.82);
+  bus.gain.linearRampToValueAtTime(0, startAt + DURATION);
+  var comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -12; comp.ratio.value = 6;
+  var master = ac.createGain(); master.gain.value = 0.9;
+  bus.connect(comp); comp.connect(master); master.connect(ac.destination);
+  liveBus = bus;
+
+  function track(node) { liveSources.push(node); return node; }
+  function osc(freq, gainVal, dest) {
+    var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = freq;
+    var g = ac.createGain(); g.gain.value = gainVal;
+    o.connect(g); g.connect(dest);
+    return { o: track(o), g: g };
+  }
+  // منحنيات التوتر زي السكربت: dread من 0.35 لـ 1 بين ثانية 2 و11
+  function curve(fn) {
+    var n = 141, arr = new Float32Array(n);
+    for (var i = 0; i < n; i++) arr[i] = fn(i / (n - 1) * DURATION);
+    return arr;
+  }
+  function dreadAt(t) { return 0.35 + 0.65 * smoothstep(2.0, 11.0, t); }
+
+  // درون غامق على D مع لمسة فريجية (Eb) بتزيد مع التوتر
+  var drone = ac.createGain();
+  drone.gain.setValueCurveAtTime(
+    curve(function (t) { return 0.55 + 0.45 * dreadAt(t); }), startAt, DURATION);
+  drone.connect(bus);
+  var dreadBus = ac.createGain();
+  dreadBus.gain.setValueCurveAtTime(curve(dreadAt), startAt, DURATION);
+  dreadBus.connect(drone);
+  [[73.42, 0.16, drone], [110.0, 0.10, drone],
+   [155.56, 0.07, dreadBus], [220.0, 0.05, dreadBus]].forEach(function (v) {
+    var n = osc(v[0], v[1], v[2]);
+    n.o.start(startAt); n.o.stop(startAt + DURATION + 0.1);
+  });
+
+  if (!noiseBuffer) {
+    noiseBuffer = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    var data = noiseBuffer.getChannelData(0);
+    var rng = mulberry32(3);
+    for (var i = 0; i < data.length; i++) data[i] = rng() * 2 - 1;
+  }
+  function noiseBurst(at, dur, amp) {
+    var src = ac.createBufferSource(); src.buffer = noiseBuffer;
+    src.loop = true;
+    var g = ac.createGain();
+    g.gain.setValueAtTime(amp, at);
+    g.gain.linearRampToValueAtTime(0, at + dur);
+    src.connect(g); g.connect(bus);
+    track(src); src.start(at); src.stop(at + dur + 0.05);
+  }
+  function thump(at, amp, freq, decay, dur) {
+    var n = osc(freq, 0, bus);
+    n.g.gain.setValueAtTime(amp, at);
+    n.g.gain.setTargetAtTime(0, at, 1 / decay);
+    n.o.start(at); n.o.stop(at + dur);
+    // هارمونيك خفيف عشان النبضة تتسمع على سماعة الآيفون
+    var h = osc(freq * 2, 0, bus);
+    h.g.gain.setValueAtTime(amp * 0.18, at);
+    h.g.gain.setTargetAtTime(0, at, 1 / (decay * 1.6));
+    h.o.start(at); h.o.stop(at + dur);
+  }
+
+  BEATS.forEach(function (bt) {            // نبضات القلب lub-dub
+    if (bt >= T_BLACK && bt < T_JUMP) return;
+    thump(startAt + bt, 0.85, 56, 16, 0.35);
+    if (bt + 0.19 < DURATION) thump(startAt + bt + 0.19, 0.45, 48, 16, 0.35);
+  });
+  GLITCHES.forEach(function (g) { noiseBurst(startAt + g, 0.09, 0.10); });
+  thump(startAt + T_JUMP, 1.0, 42, 5, 0.95);       // ضربة الـ jump scare
+  noiseBurst(startAt + T_JUMP, 0.05, 0.25);
+  thump(startAt + T_SHUT, 0.7, 60, 5, 0.6);        // قفلة العين
+  noiseBurst(startAt + T_SHUT, 0.05, 0.25);
+}
+
+// ------------------------------------------------------------- التشغيل
+var overlay = document.getElementById("overlay");
+var startBtn = document.getElementById("startBtn");
+var hint = document.getElementById("hint");
+var restartBtn = document.getElementById("restartBtn");
+var playing = false, rafId = 0, clockStart = 0, useAudioClock = false, lastFrame = -1;
+
+function nowT() {
+  return useAudioClock ? audioCtx.currentTime - clockStart
+                       : (performance.now() - clockStart) / 1000;
+}
+function tick() {
+  if (!playing) return;
+  var t = nowT();
+  if (t >= DURATION) { finish(); return; }
+  var frameNo = Math.floor(Math.max(0, t) * FPS);
+  if (frameNo !== lastFrame) {             // 30 فريم/ثانية بالظبط زي الأصلي
+    lastFrame = frameNo;
+    drawFrame(frameNo / FPS);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+function finish() {
+  playing = false;
+  cancelAnimationFrame(rafId);
+  drawFrame((FPS * DURATION - 1) / FPS);
+  restartBtn.classList.remove("show");
+  startBtn.innerHTML = 'شغّلها تاني <span aria-hidden="true">↻</span>';
+  hint.textContent = "العين قفلت — بس هي لسه شايفاك";
+  overlay.classList.remove("hidden");
+}
+function start() {
+  stopAudio();
+  cancelAnimationFrame(rafId);
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    clockStart = audioCtx.currentTime + 0.08;
+    useAudioClock = true;
+    scheduleAudio(clockStart);             // الصوت والصورة على نفس الساعة
+  } else {
+    clockStart = performance.now() + 80;
+    useAudioClock = false;
+  }
+  playing = true;
+  lastFrame = -1;
+  overlay.classList.add("hidden");
+  restartBtn.classList.add("show");
+  rafId = requestAnimationFrame(tick);
+}
+startBtn.addEventListener("click", start);
+restartBtn.addEventListener("click", start);
+
+var resizeTimer = 0;
+window.addEventListener("resize", function () {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function () { layout(); drawFrame(currentT); }, 80);
+});
+window.addEventListener("orientationchange", function () {
+  setTimeout(function () { layout(); drawFrame(currentT); }, 150);
+});
+
+layout();
+drawFrame(0);
+window.tekaEye = { frame: drawFrame, duration: DURATION };
+</script>
+</body>
+</html>
