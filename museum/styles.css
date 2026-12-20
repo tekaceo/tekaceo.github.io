@@ -52,3 +52,30 @@ html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--white);
 #fallback a{color:var(--cyan)}
 @media(max-width:640px){.hint{display:none}#panel{padding-top:76px}#panel h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){#panel{transition-duration:.15s}}
+
+/* v2 blue/lime palette: #136CFC #162542 #C4F84B #EAF4FD (+ eucalypto glow) */
+:root{--bg:#162542;--blue:#136CFC;--lime:#C4F84B;--white:#EAF4FD;--cyan:#00EBD4;--red:#FE0E33;--euca:#8FBBA6}
+body{background:var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:7;
+ background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(6,14,30,.55) 100%),
+ linear-gradient(115deg,rgba(19,108,252,.10),transparent 34%,transparent 66%,rgba(196,248,75,.08))}
+#wordmark h1{background:linear-gradient(92deg,var(--white) 15%,var(--blue) 52%,var(--lime) 88%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:0 0 34px rgba(19,108,252,.45),0 0 90px rgba(196,248,75,.28);
+ filter:drop-shadow(3px 3px 0 rgba(19,108,252,.5))}
+.wordmark-small{color:var(--lime)}
+.wordmark-line{background:linear-gradient(90deg,transparent,var(--blue),var(--lime),transparent);
+ box-shadow:0 0 16px rgba(196,248,75,.65)}
+.brand::after{background:linear-gradient(90deg,var(--blue),var(--lime))}
+.plate{background:linear-gradient(160deg,rgba(22,37,66,.86),rgba(13,42,82,.8));
+ border-image:linear-gradient(90deg,var(--blue),var(--lime)) 1;
+ box-shadow:0 0 22px rgba(19,108,252,.35),0 0 30px rgba(196,248,75,.16)}
+.plate span{color:var(--lime)}
+#panel{background:linear-gradient(165deg,rgba(22,37,66,.97),rgba(13,42,82,.95) 58%,rgba(35,59,50,.92));
+ border-left:1px solid rgba(196,248,75,.7)}
+.panel-kicker{color:var(--lime)}
+#panel h2{text-shadow:0 0 22px rgba(19,108,252,.55)}
+#backBtn:hover{border-color:var(--lime);color:var(--lime)}
+#panelLinks a{color:#162542;background:linear-gradient(90deg,var(--lime),#e4ffb0);box-shadow:0 0 26px rgba(196,248,75,.4)}
+#panelLinks a.secondary{background:transparent;color:var(--white);border:1px solid rgba(19,108,252,.85)}
+#progressBar{background:linear-gradient(90deg,var(--blue),var(--lime));box-shadow:0 0 14px rgba(196,248,75,.85)}
