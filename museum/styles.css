@@ -117,3 +117,9 @@ body::before{content:"";position:fixed;inset:-40px;pointer-events:none;z-index:7
 #panelLinks a.secondary{background:transparent;color:var(--ink);border:1px solid rgba(174,185,196,.45)}
 #progressWrap{background:rgba(215,222,230,.14);height:2px}
 #progressBar{background:linear-gradient(90deg,rgba(19,108,252,.9),rgba(196,248,75,.75));box-shadow:none}
+
+/* v4 preview: brighter photographic gallery — lighter vignette, warmer plates */
+:root{--bg:#121a28}
+body::after{background:radial-gradient(ellipse at 50% 44%,transparent 58%,rgba(4,8,16,.34) 100%),
+ linear-gradient(to bottom,rgba(4,8,16,.22),transparent 16%,transparent 86%,rgba(4,8,16,.28))}
+body::before{opacity:.035}

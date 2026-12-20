@@ -1,23 +1,24 @@
 import * as THREE from 'three';
 
-// v3 — realistic cinematic gallery. Muted charcoal/navy architecture,
+// v4 preview — brighter photographic gallery, real project photos in frames,
+// no arches/halo rings; coffered ceiling + wall moulding instead.
 // electric blue + lime only as restrained accent light.
 const BLUE = 0x136cfc, LIME = 0xc4f84b, WHITE = 0xeaf4fd;
-const BG = 0x0b1018, WARM = 0xffe3c2;
+const BG = 0x121a28, WARM = 0xffe3c2;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
 
 const PROJECTS = [
-  { id:'noor', accent:0x8fbba6, title:'NOOR', sub:'Islamic companion app', img:'assets/noor.svg', side:-1, z:-16,
+  { id:'noor', accent:0x8fbba6, title:'NOOR', sub:'Islamic companion app', img:'https://tekadev.dev/1-noor.jpg', side:-1, z:-16,
     desc:'A calm Islamic companion on the web: digital tasbih, daily adhkar, prayer times and a Ramadan countdown — built to be opened every day.',
     links:[['Open NOOR','https://tekadev.dev/noor']] },
-  { id:'sweda', accent:0xc4f84b, title:'SWEDA', sub:'Clothing brand', img:'assets/sweda.svg', side:1, z:-30,
+  { id:'sweda', accent:0xc4f84b, title:'SWEDA', sub:'Clothing brand', img:'https://tekadev.dev/2-sweda.jpg', side:1, z:-30,
     desc:'Sweda Collection — a clothing brand site where pieces can be viewed spinning a full 360 degrees, so you see the garment from every angle.',
     links:[['Open SWEDA','https://tekadev.dev/sweda-site/']] },
-  { id:'teka-dev', accent:0x136cfc, title:'TEKA DEV', sub:'Programming content', img:'assets/teka-dev.svg', side:-1, z:-44,
+  { id:'teka-dev', accent:0x136cfc, title:'TEKA DEV', sub:'Programming content', img:'https://tekadev.dev/3-tiktok.jpg', side:-1, z:-44,
     desc:'Programming explained in Egyptian Arabic, from zero: Python tips and a step-by-step Arabic Python course, one short video at a time.',
     links:[['Watch on TikTok','https://www.tiktok.com/@inla']] },
-  { id:'contact', accent:0x136cfc, title:'CONTACT', sub:'Say hello', img:'assets/contact.svg', side:1, z:-58,
+  { id:'contact', accent:0x136cfc, title:'CONTACT', sub:'Say hello', img:'https://tekadev.dev/4-photo.jpg', side:1, z:-58, portrait:true,
     desc:'Find Teka on TikTok, Instagram and GitHub — or reach him through his site, where the WhatsApp contact lives.',
     links:[['TikTok','https://www.tiktok.com/@inla'],
            ['Instagram','https://instagram.com/tekaadev'],
@@ -38,7 +39,7 @@ const lowEnd = isMobile || !webgl2 || (navigator.hardwareConcurrency || 8) <= 4;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.32;
+renderer.toneMappingExposure = 1.58;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 if (!lowEnd) {
   renderer.shadowMap.enabled = true;
@@ -47,7 +48,7 @@ if (!lowEnd) {
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.FogExp2(BG, 0.016);
+scene.fog = new THREE.FogExp2(BG, 0.0095);
 
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 160);
 const START_Z = 10, END_Z = -64;
@@ -75,10 +76,10 @@ const rnd = (a,b)=>a+Math.random()*(b-a);
 
 // dark plaster / concrete wall with panel seams
 const wallTex = canvasTex(512, (g,s)=>{
-  g.fillStyle = '#333d4a'; g.fillRect(0,0,s,s);
+  g.fillStyle = '#424f63'; g.fillRect(0,0,s,s);
   for (let i=0;i<9000;i++){
     const v = rnd(-14,14)|0;
-    g.fillStyle = `rgba(${51+v},${61+v},${74+v},0.5)`;
+    g.fillStyle = `rgba(${66+v},${79+v},${99+v},0.5)`;
     g.fillRect(Math.random()*s, Math.random()*s, rnd(1,3), rnd(1,3));
   }
   for (let i=0;i<26;i++){ // soft tonal blotches
@@ -97,13 +98,13 @@ function marbleDraw(base, veinAlpha){ return (g,s)=>{
   g.fillStyle = base; g.fillRect(0,0,s,s);
   for (let i=0;i<7000;i++){
     const v = rnd(-9,9)|0;
-    g.fillStyle = `rgba(${18+v},${23+v},${31+v},0.55)`;
+    g.fillStyle = `rgba(${32+v},${42+v},${55+v},0.55)`;
     g.fillRect(Math.random()*s, Math.random()*s, rnd(1,3), rnd(1,3));
   }
   for (let i=0;i<34;i++){ // veins: wandering light strokes
     let x = Math.random()*s, y = Math.random()*s;
     g.strokeStyle = `rgba(190,205,220,${rnd(0.04,veinAlpha)})`;
-    g.lineWidth = rnd(0.6,2.0); g.beginPath(); g.moveTo(x,y);
+    g.lineWidth = rnd(0.4,1.1); g.beginPath(); g.moveTo(x,y);
     for (let j=0;j<14;j++){ x += rnd(-46,46); y += rnd(-14,30); g.lineTo(x,y); }
     g.stroke();
   }
@@ -117,7 +118,7 @@ function marbleDraw(base, veinAlpha){ return (g,s)=>{
   g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 4; // tile grout
   g.strokeRect(0,0,s,s);
 };}
-const floorTex = canvasTex(512, marbleDraw('#171d26', 0.13), 3, 26);
+const floorTex = canvasTex(512, marbleDraw('#202a37', 0.09), 3, 26);
 const floorRough = canvasTex(512, (g,s)=>{
   g.fillStyle = '#3a3a3a'; g.fillRect(0,0,s,s);
   for (let i=0;i<5000;i++){
@@ -141,25 +142,32 @@ const metalTex = canvasTex(256, (g,s)=>{
 
 // stone (pedestals, backing)
 const stoneTex = canvasTex(256, (g,s)=>{
-  g.fillStyle = '#1b212b'; g.fillRect(0,0,s,s);
+  g.fillStyle = '#2a333f'; g.fillRect(0,0,s,s);
   for (let i=0;i<6000;i++){
     const v = rnd(-11,11)|0;
-    g.fillStyle = `rgba(${27+v},${33+v},${43+v},0.6)`;
+    g.fillStyle = `rgba(${42+v},${51+v},${63+v},0.6)`;
     g.fillRect(Math.random()*s, Math.random()*s, rnd(1,2.5), rnd(1,2.5));
   }
 }, 1, 1);
 
 // ---------- materials ----------
 const wallMat  = new THREE.MeshStandardMaterial({ map:wallTex, roughness:0.94, metalness:0.02, envMapIntensity:0.55 });
-const ceilMat  = new THREE.MeshStandardMaterial({ color:0x1d242f, roughness:0.96, metalness:0.02, envMapIntensity:0.15 });
+const ceilMat  = new THREE.MeshStandardMaterial({ color:0x2c3644, roughness:0.96, metalness:0.02, envMapIntensity:0.15 });
 const stoneMat = new THREE.MeshStandardMaterial({ map:stoneTex, roughness:0.82, metalness:0.05, envMapIntensity:0.35 });
 const metalMat = new THREE.MeshStandardMaterial({ map:metalTex, color:0xb8c0ca, roughness:0.34, metalness:0.92, envMapIntensity:1.0 });
 const darkMetal= new THREE.MeshStandardMaterial({ color:0x2a313b, roughness:0.42, metalness:0.88, envMapIntensity:0.8 });
 const brassMat = new THREE.MeshStandardMaterial({ color:0x9a7b4f, roughness:0.32, metalness:0.95, envMapIntensity:1.0 });
 
 // ---------- lighting: physical, one shadow-casting key ----------
-scene.add(new THREE.HemisphereLight(0x44597a, 0x11161d, 0.62));
-const key = new THREE.SpotLight(WARM, 460, 70, Math.PI/4.6, 0.7, 1.7);
+scene.add(new THREE.HemisphereLight(0x7e94b8, 0x272c34, 1.05));
+scene.add(new THREE.AmbientLight(0xffe8d0, 0.22));
+// warm ceiling washes so walls/floor texture reads the whole way down
+for (let i=0;i<6;i++){
+  const wash = new THREE.PointLight(WARM, lowEnd ? 22 : 34, 26, 1.8);
+  wash.position.set(0, 5.5, 4 - i*13);
+  scene.add(wash);
+}
+const key = new THREE.SpotLight(WARM, 560, 80, Math.PI/4.4, 0.75, 1.6);
 key.position.set(0, 7.6, 8);
 if (!lowEnd) {
   key.castShadow = true;
@@ -169,9 +177,9 @@ if (!lowEnd) {
 }
 scene.add(key, key.target);
 // restrained accent washes (blue deep in corridor, lime near entrance)
-const accentBlue = new THREE.PointLight(BLUE, 16, 34, 2); accentBlue.position.set(-3.4, 4.6, -40); scene.add(accentBlue);
+const accentBlue = new THREE.PointLight(BLUE, 12, 34, 2); accentBlue.position.set(-3.4, 4.6, -40); scene.add(accentBlue);
 const accentLime = new THREE.PointLight(LIME, 4, 24, 2); accentLime.position.set(3.4, 4.2, -8);   scene.add(accentLime);
-const portalLight = new THREE.PointLight(BLUE, 30, 26, 2); portalLight.position.set(0, 3, -66);   scene.add(portalLight);
+const portalLight = new THREE.PointLight(BLUE, 26, 28, 2); portalLight.position.set(0, 3, -66);   scene.add(portalLight);
 
 // ---------- corridor architecture ----------
 const LEN = 86, W = 10, H = 6.4, CZ = -28;
@@ -190,9 +198,9 @@ const floor = new THREE.Mesh(
   new THREE.MeshStandardMaterial({
     map: floorTex,
     roughnessMap: lowEnd ? null : floorRough,
-    roughness: lowEnd ? 0.55 : 0.32,
-    metalness: lowEnd ? 0.05 : 0.42,
-    envMapIntensity: lowEnd ? 0.3 : 1.1,
+    roughness: lowEnd ? 0.5 : 0.2,
+    metalness: lowEnd ? 0.08 : 0.55,
+    envMapIntensity: lowEnd ? 0.4 : 1.45,
   })
 );
 floor.rotation.x = -Math.PI/2; floor.position.set(0, 0, CZ);
@@ -214,14 +222,27 @@ box(3.4, H, 0.45, wallMat,  3.3, H/2, 4);
 box(W, 1.7, 0.45, wallMat, 0, H - 0.85, 4);
 // brushed-metal skirting + ceiling cove trim
 for (const s of [-1,1]) {
-  box(0.06, 0.28, LEN, darkMetal, s*(W/2-0.16), 0.14, CZ);
+  box(0.09, 0.38, LEN, stoneMat, s*(W/2-0.15), 0.19, CZ);          // baseboard
+  box(0.05, 0.07, LEN, brassMat, s*(W/2-0.14), 0.41, CZ);          // brass cap on baseboard
+  box(0.05, 0.09, LEN, darkMetal, s*(W/2-0.14), 1.02, CZ);         // chair rail
+  box(0.05, 0.09, LEN, darkMetal, s*(W/2-0.14), H-0.55, CZ);       // picture rail
   box(0.06, 0.10, LEN, darkMetal, s*(W/2-0.16), H-0.32, CZ);
+  // recessed wall-panel moulding rectangles between the pilasters
+  for (let i=0;i<8;i++){
+    const zc = -5.25 - i*10.5, pw = 7.6, ph = 3.9, py = 3.05, mx = s*(W/2-0.13);
+    box(0.045, 0.07, pw, darkMetal, mx, py+ph/2, zc);
+    box(0.045, 0.07, pw, darkMetal, mx, py-ph/2, zc);
+    box(0.045, ph, 0.07, darkMetal, mx, py, zc-pw/2);
+    box(0.045, ph, 0.07, darkMetal, mx, py, zc+pw/2);
+    box(0.03, 0.04, pw-0.5, brassMat, mx, py+ph/2-0.22, zc);
+    box(0.03, 0.04, pw-0.5, brassMat, mx, py-ph/2+0.22, zc);
+  }
   // recessed accent light lines — dim, elegant, mostly for floor reflection
   const lineMat = new THREE.MeshBasicMaterial({ color: s<0 ? 0x14365e : 0x3d5218 });
   box(0.025, 0.025, LEN, lineMat, s*(W/2-0.20), 0.34, CZ);
   if (!lowEnd) { // soft fake reflection sheen on the marble
-    const refl = new THREE.Mesh(new THREE.PlaneGeometry(0.5, LEN),
-      new THREE.MeshBasicMaterial({ color: s<0 ? BLUE : LIME, transparent:true, opacity:0.028, depthWrite:false }));
+    const refl = new THREE.Mesh(new THREE.PlaneGeometry(0.85, LEN),
+      new THREE.MeshBasicMaterial({ color: s<0 ? BLUE : LIME, transparent:true, opacity:0.05, depthWrite:false }));
     refl.rotation.x = -Math.PI/2;
     refl.position.set(s*(W/2-0.75), 0.008, CZ);
     scene.add(refl);
@@ -234,30 +255,41 @@ box(3.36, 0.12, 0.12, darkMetal, 0, 4.72, 3.8);
 box(0.02, 4.6, 0.02, new THREE.MeshBasicMaterial({ color:0x14365e }), -1.54, 2.32, 3.74);
 box(0.02, 4.6, 0.02, new THREE.MeshBasicMaterial({ color:0x14365e }),  1.54, 2.32, 3.74);
 
-// ceiling ribs: dark metal arches with a hairline of accent light
-const ribGeo = new THREE.TorusGeometry(W/2-0.12, 0.055, 10, 56, Math.PI);
-for (let i=0;i<9;i++){
-  const z = 2 - i*8.5;
-  const rib = new THREE.Mesh(ribGeo, darkMetal);
-  rib.position.set(0, 1.5, z); rib.castShadow = !lowEnd;
-  scene.add(rib);
-  const hair = new THREE.Mesh(new THREE.TorusGeometry(W/2-0.12, 0.012, 6, 56, Math.PI),
-    new THREE.MeshBasicMaterial({ color: i%3===1 ? 0x2e4214 : 0x122f52 }));
-  hair.position.set(0, 1.5, z+0.07);
-  scene.add(hair);
+// coffered ceiling: longitudinal beams + shallow recessed panels with warm
+// cove strips running ALONG the corridor (no arches crossing the space)
+const beamMat = new THREE.MeshStandardMaterial({ color:0x232c38, roughness:0.7, metalness:0.25, envMapIntensity:0.5 });
+const cofferMat = new THREE.MeshStandardMaterial({ color:0x39465a, roughness:0.92, metalness:0.02, envMapIntensity:0.4 });
+for (const bx of [-3.4, -1.15, 1.15, 3.4]) box(0.34, 0.3, LEN, beamMat, bx, H-0.2, CZ);
+for (let i=0;i<11;i++){
+  const zc = 4 - i*7.4;
+  box(W, 0.26, 0.34, beamMat, 0, H-0.2, zc);                       // shallow cross beam (flat on ceiling)
+  for (const cx of [-2.28, 0, 2.28]) {
+    box(1.95, 0.06, 6.5, cofferMat, cx, H-0.1, zc-3.7);           // recessed coffer panel
+    const cove = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 6.3),
+      new THREE.MeshBasicMaterial({ color:0xd9b98c }));
+    cove.rotation.x = Math.PI/2;
+    cove.position.set(cx, H-0.14, zc-3.7);
+    scene.add(cove);
+  }
 }
 // ceiling track rails for the picture spotlights
 for (const s of [-1,1]) box(0.09, 0.07, LEN-8, darkMetal, s*2.1, H-0.42, CZ+2);
 
-// end wall: large dark metal ring, faint blue disc — a quiet portal, not a cartoon glow
-const endGlow = new THREE.Mesh(new THREE.CircleGeometry(1.55, 56),
-  new THREE.MeshBasicMaterial({ color:0x123a66, transparent:true, opacity:0.55 }));
-endGlow.position.set(0, 3, CZ - LEN/2 + 0.22); scene.add(endGlow); anim.endGlow = endGlow;
-const portal = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.07, 14, 80), metalMat);
-portal.position.set(0, 3, CZ - LEN/2 + 0.4); scene.add(portal); anim.portal = portal;
-const portalHair = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.016, 8, 80),
-  new THREE.MeshBasicMaterial({ color:0x1a4470 }));
-portalHair.position.copy(portal.position); scene.add(portalHair); anim.portal2 = portalHair;
+// end wall: recessed rectangular doorway, soft blue light inside + floor spill
+const endGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 4.5),
+  new THREE.MeshBasicMaterial({ color:0x163a63, transparent:true, opacity:0.9 }));
+endGlow.position.set(0, 2.25, CZ - LEN/2 + 0.2); scene.add(endGlow); anim.endGlow = endGlow;
+const endInner = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 3.9),
+  new THREE.MeshBasicMaterial({ color:0x21598f, transparent:true, opacity:0.5 }));
+endInner.position.set(0, 1.95, CZ - LEN/2 + 0.24); scene.add(endInner);
+for (const s of [-1,1]) box(0.22, 4.7, 0.3, darkMetal, s*1.58, 2.35, CZ - LEN/2 + 0.3);
+box(3.4, 0.22, 0.3, darkMetal, 0, 4.72, CZ - LEN/2 + 0.3);
+box(3.4, 0.1, 0.34, brassMat, 0, 4.52, CZ - LEN/2 + 0.3);
+const portalSpill = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 7),
+  new THREE.MeshBasicMaterial({ color:BLUE, transparent:true, opacity:0.10, depthWrite:false, blending:THREE.AdditiveBlending }));
+portalSpill.rotation.x = -Math.PI/2;
+portalSpill.position.set(0, 0.012, CZ - LEN/2 + 3.8);
+scene.add(portalSpill);
 
 // sparse, small dust motes drifting in the light
 if (!lowEnd) {
@@ -277,6 +309,15 @@ if (!lowEnd) {
 }
 
 // ---------- framed panels + sculptures ----------
+const poolTex = (()=>{ // soft radial light-pool sprite for the floor
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(255,227,194,0.9)'); gr.addColorStop(0.55,'rgba(255,215,170,0.32)');
+  gr.addColorStop(1,'rgba(255,215,170,0)');
+  g.fillStyle = gr; g.fillRect(0,0,256,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 const loader = new THREE.TextureLoader();
 const frameMeshes = [];
 const labelsRoot = document.getElementById('labels');
@@ -291,22 +332,41 @@ for (const p of PROJECTS) {
   g.position.set(x, 3.0, p.z);
   g.rotation.y = p.side < 0 ? Math.PI/2 : -Math.PI/2;
 
+  const artW = p.portrait ? 2.43 : 4.86, artH = 3.24;
   // stone backing slab, proud of the wall
-  const backing = box(5.5, 3.9, 0.16, stoneMat, 0, 0, 0, g);
+  const backing = box(artW+0.64, artH+0.66, 0.16, stoneMat, 0, 0, 0, g);
   backing.castShadow = !lowEnd;
   // pale mat board
-  box(5.14, 3.54, 0.04, new THREE.MeshStandardMaterial({ color:0xcfd6dc, roughness:0.9, envMapIntensity:0.3 }), 0, 0, 0.09, g);
+  box(artW+0.28, artH+0.3, 0.04, new THREE.MeshStandardMaterial({ color:0xd8dee4, roughness:0.9, envMapIntensity:0.35 }), 0, 0, 0.09, g);
 
-  const tex = loader.load(p.img);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const art = new THREE.Mesh(new THREE.PlaneGeometry(4.86, 3.24),
-    new THREE.MeshStandardMaterial({ map:tex, roughness:0.62, metalness:0,
-      emissive:0xffffff, emissiveMap:tex, emissiveIntensity:0.16, envMapIntensity:0.25 }));
+  // real project photo, cover-cropped to the frame; typographic fallback on error
+  const artMat = new THREE.MeshStandardMaterial({ color:0x1a222e, roughness:0.5, metalness:0,
+      emissive:0xffffff, emissiveIntensity:0.52, envMapIntensity:0.25 });
+  const applyTex = tex => {
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const ia = tex.image.width / tex.image.height, pa = artW / artH;
+    if (ia > pa) { tex.repeat.set(pa/ia, 1); tex.offset.set((1-pa/ia)/2, 0); }
+    else { tex.repeat.set(1, ia/pa); tex.offset.set(0, (1-ia/pa)*0.72); }
+    artMat.map = tex; artMat.emissiveMap = tex; artMat.color.set(0xffffff);
+    artMat.needsUpdate = true;
+  };
+  loader.load(p.img, applyTex, undefined, () => {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 683;
+    const g2 = c.getContext('2d');
+    const grad = g2.createLinearGradient(0,0,1024,683);
+    grad.addColorStop(0,'#162542'); grad.addColorStop(1,'#0b1018');
+    g2.fillStyle = grad; g2.fillRect(0,0,1024,683);
+    g2.fillStyle = '#eaf4fd'; g2.textAlign = 'center';
+    g2.font = '800 92px Arial'; g2.fillText(p.title, 512, 340);
+    g2.font = '400 34px Arial'; g2.fillStyle = '#9fb4c8'; g2.fillText(p.sub, 512, 410);
+    const ft = new THREE.CanvasTexture(c); ft.image = c; applyTex(ft);
+  });
+  const art = new THREE.Mesh(new THREE.PlaneGeometry(artW, artH), artMat);
   art.position.z = 0.115; art.userData.project = p;
   g.add(art); frameMeshes.push(art);
 
   // bevelled brushed-metal frame: outer bars + inner chamfer strips
-  const bw = 5.3, bh = 3.7;
+  const bw = artW+0.44, bh = artH+0.46;
   const bar = (w,h,px,py,mat=metalMat,d=0.14,z=0.12)=>{
     const m = box(w,h,d,mat,px,py,z,g); m.castShadow = !lowEnd; return m;
   };
@@ -317,25 +377,15 @@ for (const p of PROJECTS) {
   cham(0.05, bh-0.2, -bw/2+0.13, 0); cham(0.05, bh-0.2,  bw/2-0.13, 0);
   // hairline accent inside the frame, muted
   const accMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(p.accent).multiplyScalar(0.30) });
-  const aw = 5.02, ah = 3.42;
+  const aw = artW+0.16, ah = artH+0.18;
   const acc = (w,h,px,py)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,0.02),accMat); m.position.set(px,py,0.16); g.add(m); };
   acc(aw,0.018,0,ah/2); acc(aw,0.018,0,-ah/2); acc(0.018,ah,-aw/2,0); acc(0.018,ah,aw/2,0);
 
   // glazing: real glass sheet with env reflection
   if (!lowEnd) {
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 3.4), glassMat);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(artW+0.14, artH+0.16), glassMat);
     glass.position.z = 0.20; g.add(glass);
   }
-
-  // elegant thin ring above the panel (brushed metal + hairline accent)
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.022, 10, 72), metalMat);
-  ring.position.set(0, 2.62, 0.5); ring.rotation.x = Math.PI/2.6;
-  ring.castShadow = !lowEnd;
-  g.add(ring); anim.rings.push(ring);
-  const ringHair = new THREE.Mesh(new THREE.TorusGeometry(0.97, 0.007, 6, 72),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(p.accent).multiplyScalar(0.34) }));
-  ringHair.position.copy(ring.position); ringHair.rotation.x = Math.PI/2.6;
-  g.add(ringHair); anim.rings.push(ringHair);
 
   // stone pedestal + metal/glass sculpture
   const ped = new THREE.Group(); ped.position.set(0, -3.0, 1.7); g.add(ped);
@@ -391,7 +441,6 @@ for (const p of PROJECTS) {
   }
   icon.userData = { ph: Math.random()*6.28, y: icon.position.y };
   anim.icons.push(icon);
-  p.ring = ring;
 
   scene.add(g);
   p.group = g;
@@ -409,7 +458,7 @@ for (const p of PROJECTS) {
   fix.add(lens);
   scene.add(fix);
 
-  const spot = new THREE.SpotLight(WARM, lowEnd ? 120 : 230, 26, 0.62, 0.85, 1.8);
+  const spot = new THREE.SpotLight(WARM, lowEnd ? 160 : 290, 28, 0.66, 0.9, 1.7);
   spot.position.copy(fix.position);
   spot.target.position.set(x, 2.9, p.z);
   scene.add(spot, spot.target);
@@ -421,6 +470,17 @@ for (const p of PROJECTS) {
     cone.rotation.z = p.side * 0.72;
     scene.add(cone);
   }
+  // warm pool of light on the marble in front of the frame + soft decal sheen
+  const pool = new THREE.SpotLight(WARM, lowEnd ? 60 : 150, 24, 0.52, 1.0, 1.7);
+  pool.position.copy(fix.position);
+  pool.target.position.set(x - p.side*2.0, 0, p.z);
+  scene.add(pool, pool.target);
+  const poolDecal = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.4),
+    new THREE.MeshBasicMaterial({ map:poolTex, transparent:true, opacity:0.5,
+      depthWrite:false, blending:THREE.AdditiveBlending }));
+  poolDecal.rotation.x = -Math.PI/2; poolDecal.rotation.z = Math.PI/2;
+  poolDecal.position.set(x - p.side*1.9, 0.01, p.z);
+  scene.add(poolDecal);
   // faint accent spill so each bay has its own colour temperature
   const spill = new THREE.PointLight(p.accent, 4, 10, 2);
   spill.position.set(x - p.side*1.6, 3.2, p.z);
@@ -554,7 +614,6 @@ function tick() {
     }
   }
 
-  for (const r of anim.rings) r.rotation.z += 0.0022 * motion;
   for (const ic of anim.icons) {
     ic.rotation.y += 0.005 * motion;
     ic.position.y = ic.userData.y + Math.sin(t*0.8*motion + ic.userData.ph) * 0.025;
@@ -563,11 +622,7 @@ function tick() {
     anim.dust.position.y = Math.sin(t*0.12) * 0.08 * motion;
     anim.dust.position.x = Math.sin(t*0.05) * 0.15 * motion;
   }
-  if (anim.portal) {
-    anim.portal.rotation.z += 0.0016 * motion;
-    anim.portal2.rotation.z -= 0.0011 * motion;
-    anim.endGlow.material.opacity = 0.48 + Math.sin(t*0.7) * 0.08 * motion;
-  }
+  if (anim.endGlow) anim.endGlow.material.opacity = 0.86 + Math.sin(t*0.7) * 0.07 * motion;
 
   if (!state.focus) {
     ptr.set(state.mx, -state.my);
