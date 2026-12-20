@@ -123,3 +123,23 @@ body::before{content:"";position:fixed;inset:-40px;pointer-events:none;z-index:7
 body::after{background:radial-gradient(ellipse at 50% 44%,transparent 58%,rgba(4,8,16,.34) 100%),
  linear-gradient(to bottom,rgba(4,8,16,.22),transparent 16%,transparent 86%,rgba(4,8,16,.28))}
 body::before{opacity:.035}
+
+/* v5 toolbar, QR card, toast, RTL */
+#toolbar{position:fixed;bottom:38px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:8px;
+ direction:ltr;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#toolbar button{background:rgba(13,18,26,.82);color:var(--ink);border:1px solid rgba(174,185,196,.4);
+ padding:10px 16px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;
+ backdrop-filter:blur(6px);border-radius:999px}
+#toolbar button:hover{border-color:rgba(196,248,75,.8);color:#fff}
+#qrCard{position:fixed;left:22px;bottom:38px;z-index:25;background:rgba(234,244,253,.96);color:#0b1018;
+ padding:12px;text-align:center;border-radius:10px;box-shadow:0 16px 44px rgba(0,0,0,.55);direction:ltr}
+#qrCard canvas{display:block}
+#qrText{font-size:11px;margin-top:7px;line-height:1.5}
+#toast{position:fixed;top:74px;left:50%;transform:translate(-50%,-8px);z-index:40;opacity:0;pointer-events:none;
+ background:rgba(13,18,26,.92);color:#fff;border:1px solid rgba(196,248,75,.6);padding:10px 18px;border-radius:999px;
+ transition:.3s;font-size:13px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+body[dir=rtl] #panel{text-align:right}
+body[dir=rtl] .hint,body[dir=rtl] #wmScroll,body[dir=rtl] .wordmark-small{letter-spacing:0}
+@media(max-width:640px){#qrCard{left:12px;bottom:96px;transform:scale(.82);transform-origin:bottom left}
+ #toolbar{bottom:34px}#toolbar button{padding:9px 12px;font-size:11px}}

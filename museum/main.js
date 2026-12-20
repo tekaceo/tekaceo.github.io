@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-// v4 preview — brighter photographic gallery, real project photos in frames,
+// v5 — six panels (REZOLA + TEKA GLASS added), auto tour, WebAudio ambience,
+// share + QR, Arabic/English toggle. Brighter photographic gallery, real photos,
 // no arches/halo rings; coffered ceiling + wall moulding instead.
 // electric blue + lime only as restrained accent light.
 const BLUE = 0x136cfc, LIME = 0xc4f84b, WHITE = 0xeaf4fd;
@@ -9,17 +10,25 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
 
 const PROJECTS = [
-  { id:'noor', accent:0x8fbba6, title:'NOOR', sub:'Islamic companion app', img:'https://tekadev.dev/1-noor.jpg', side:-1, z:-16,
-    desc:'A calm Islamic companion on the web: digital tasbih, daily adhkar, prayer times and a Ramadan countdown — built to be opened every day.',
+  { id:'noor', accent:0x8fbba6, title:'NOOR', sub:'Islamic companion app', subAr:'رفيقك الإسلامي', img:'https://tekadev.dev/1-noor.jpg', side:-1, z:-16,
+    descAr:'رفيق إسلامي هادي على الويب: سبحة رقمية وأذكار يومية ومواقيت صلاة وعدّاد لرمضان — معمول عشان يتفتح كل يوم.', desc:'A calm Islamic companion on the web: digital tasbih, daily adhkar, prayer times and a Ramadan countdown — built to be opened every day.',
     links:[['Open NOOR','https://tekadev.dev/noor']] },
-  { id:'sweda', accent:0xc4f84b, title:'SWEDA', sub:'Clothing brand', img:'https://tekadev.dev/2-sweda.jpg', side:1, z:-30,
-    desc:'Sweda Collection — a clothing brand site where pieces can be viewed spinning a full 360 degrees, so you see the garment from every angle.',
+  { id:'sweda', accent:0xc4f84b, title:'SWEDA', sub:'Clothing brand', subAr:'براند ملابس', img:'https://tekadev.dev/2-sweda.jpg', side:1, z:-30,
+    descAr:'سويدا كولكشن — موقع براند ملابس القطع فيه بتلف 360 درجة عشان تشوفها من كل زاوية.', desc:'Sweda Collection — a clothing brand site where pieces can be viewed spinning a full 360 degrees, so you see the garment from every angle.',
     links:[['Open SWEDA','https://tekadev.dev/sweda-site/']] },
-  { id:'teka-dev', accent:0x136cfc, title:'TEKA DEV', sub:'Programming content', img:'https://tekadev.dev/3-tiktok.jpg', side:-1, z:-44,
-    desc:'Programming explained in Egyptian Arabic, from zero: Python tips and a step-by-step Arabic Python course, one short video at a time.',
+  { id:'teka-dev', accent:0x136cfc, title:'TEKA DEV', sub:'Programming content', subAr:'محتوى برمجة', img:'https://tekadev.dev/3-tiktok.jpg', side:-1, z:-44,
+    descAr:'برمجة متشرحة بالمصري من الصفر: نصايح بايثون وكورس بايثون بالعربي خطوة بخطوة، فيديو قصير ورا فيديو.', desc:'Programming explained in Egyptian Arabic, from zero: Python tips and a step-by-step Arabic Python course, one short video at a time.',
     links:[['Watch on TikTok','https://www.tiktok.com/@inla']] },
-  { id:'contact', accent:0x136cfc, title:'CONTACT', sub:'Say hello', img:'https://tekadev.dev/4-photo.jpg', side:1, z:-58, portrait:true,
-    desc:'Find Teka on TikTok, Instagram and GitHub — or reach him through his site, where the WhatsApp contact lives.',
+  { id:'rezola', accent:0xc4f84b, title:'REZOLA', sub:'Dart app', subAr:'تطبيق دارت', img:'', side:1, z:-58,
+    descAr:'ريزولا — تطبيق مبني بلغة دارت، من مشاريع تيكا على جيتهاب. افتح الريبو وشوف الكود بنفسك.',
+    desc:'Rezola — an app built with Dart, one of Teka\'s projects on GitHub. Open the repo and see the code yourself.',
+    links:[['Open on GitHub','https://github.com/tekaceo/rezola-app']] },
+  { id:'teka-glass', accent:0x00ebd4, title:'TEKA GLASS', sub:'Glass portfolio', subAr:'بورتفوليو زجاجي', img:'https://tekadev.dev/5-glass.jpg', side:-1, z:-72,
+    descAr:'تيكا جلاس — نسخة بورتفوليو تفاعلية بستايل زجاجي، بيعرّف فيها بنفسه وبمشاريعه بصدق وهو بيتعلم.',
+    desc:'Teka Glass — an interactive glass-style portfolio where Teka introduces himself and his projects honestly, as he learns.',
+    links:[['Open TEKA GLASS','https://tekadev.dev/teka-glass/']] },
+  { id:'contact', accent:0x136cfc, title:'CONTACT', sub:'Say hello', subAr:'قول أهلاً', img:'https://tekadev.dev/4-photo.jpg', side:1, z:-86, portrait:true,
+    descAr:'هتلاقي تيكا على تيك توك وإنستجرام وجيتهاب — أو كلّمه من موقعه، هناك هتلاقي التواصل واتساب.', desc:'Find Teka on TikTok, Instagram and GitHub — or reach him through his site, where the WhatsApp contact lives.',
     links:[['TikTok','https://www.tiktok.com/@inla'],
            ['Instagram','https://instagram.com/tekaadev'],
            ['GitHub','https://github.com/tekaceo'],
@@ -50,8 +59,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(BG);
 scene.fog = new THREE.FogExp2(BG, 0.0095);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 160);
-const START_Z = 10, END_Z = -64;
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 220);
+const START_Z = 10, END_Z = -92;
 camera.position.set(0, 2.1, START_Z);
 
 // ---------- environment reflections (image-based light, no external HDR) ----------
@@ -162,7 +171,7 @@ const brassMat = new THREE.MeshStandardMaterial({ color:0x9a7b4f, roughness:0.32
 scene.add(new THREE.HemisphereLight(0x7e94b8, 0x272c34, 1.05));
 scene.add(new THREE.AmbientLight(0xffe8d0, 0.22));
 // warm ceiling washes so walls/floor texture reads the whole way down
-for (let i=0;i<6;i++){
+for (let i=0;i<9;i++){
   const wash = new THREE.PointLight(WARM, lowEnd ? 22 : 34, 26, 1.8);
   wash.position.set(0, 5.5, 4 - i*13);
   scene.add(wash);
@@ -177,12 +186,12 @@ if (!lowEnd) {
 }
 scene.add(key, key.target);
 // restrained accent washes (blue deep in corridor, lime near entrance)
-const accentBlue = new THREE.PointLight(BLUE, 12, 34, 2); accentBlue.position.set(-3.4, 4.6, -40); scene.add(accentBlue);
+const accentBlue = new THREE.PointLight(BLUE, 12, 34, 2); accentBlue.position.set(-3.4, 4.6, -64); scene.add(accentBlue);
 const accentLime = new THREE.PointLight(LIME, 4, 24, 2); accentLime.position.set(3.4, 4.2, -8);   scene.add(accentLime);
-const portalLight = new THREE.PointLight(BLUE, 26, 28, 2); portalLight.position.set(0, 3, -66);   scene.add(portalLight);
+const portalLight = new THREE.PointLight(BLUE, 26, 28, 2); portalLight.position.set(0, 3, -96);   scene.add(portalLight);
 
 // ---------- corridor architecture ----------
-const LEN = 86, W = 10, H = 6.4, CZ = -28;
+const LEN = 116, W = 10, H = 6.4, CZ = -43;
 const anim = { rings:[], icons:[], dust:null, portal:null, portal2:null, endGlow:null };
 
 function box(w,h,d,mat,x,y,z,parent=scene){
@@ -212,7 +221,7 @@ box(0.25, H, LEN, wallMat, -W/2, H/2, CZ);              // left wall
 box(0.25, H, LEN, wallMat,  W/2, H/2, CZ);              // right wall
 box(W, H, 0.25, wallMat, 0, H/2, CZ - LEN/2);           // end wall
 // wall pilasters (vertical stone fins) for architectural rhythm + shadow play
-for (let i=0;i<8;i++){
+for (let i=0;i<11;i++){
   const z = 0 - i*10.5;
   for (const s of [-1,1]) box(0.34, H, 0.7, stoneMat, s*(W/2-0.28), H/2, z);
 }
@@ -228,7 +237,7 @@ for (const s of [-1,1]) {
   box(0.05, 0.09, LEN, darkMetal, s*(W/2-0.14), H-0.55, CZ);       // picture rail
   box(0.06, 0.10, LEN, darkMetal, s*(W/2-0.16), H-0.32, CZ);
   // recessed wall-panel moulding rectangles between the pilasters
-  for (let i=0;i<8;i++){
+  for (let i=0;i<11;i++){
     const zc = -5.25 - i*10.5, pw = 7.6, ph = 3.9, py = 3.05, mx = s*(W/2-0.13);
     box(0.045, 0.07, pw, darkMetal, mx, py+ph/2, zc);
     box(0.045, 0.07, pw, darkMetal, mx, py-ph/2, zc);
@@ -260,7 +269,7 @@ box(0.02, 4.6, 0.02, new THREE.MeshBasicMaterial({ color:0x14365e }),  1.54, 2.3
 const beamMat = new THREE.MeshStandardMaterial({ color:0x232c38, roughness:0.7, metalness:0.25, envMapIntensity:0.5 });
 const cofferMat = new THREE.MeshStandardMaterial({ color:0x39465a, roughness:0.92, metalness:0.02, envMapIntensity:0.4 });
 for (const bx of [-3.4, -1.15, 1.15, 3.4]) box(0.34, 0.3, LEN, beamMat, bx, H-0.2, CZ);
-for (let i=0;i<11;i++){
+for (let i=0;i<15;i++){
   const zc = 4 - i*7.4;
   box(W, 0.26, 0.34, beamMat, 0, H-0.2, zc);                       // shallow cross beam (flat on ceiling)
   for (const cx of [-2.28, 0, 2.28]) {
@@ -293,11 +302,11 @@ scene.add(portalSpill);
 
 // sparse, small dust motes drifting in the light
 if (!lowEnd) {
-  const N = 200, pos = new Float32Array(N*3);
+  const N = 260, pos = new Float32Array(N*3);
   for (let i=0;i<N;i++){
     pos[i*3]   = (Math.random()-0.5)*8.4;
     pos[i*3+1] = 0.3 + Math.random()*5.4;
-    pos[i*3+2] = 8 - Math.random()*76;
+    pos[i*3+2] = 8 - Math.random()*104;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -429,6 +438,20 @@ for (const p of PROJECTS) {
       const br = add(new THREE.Mesh(new THREE.TorusGeometry(0.26,0.035,10,36,Math.PI*1.15), steel));
       br.position.x = sd*0.55; br.rotation.z = sd<0 ? Math.PI*0.93 : -Math.PI*0.08;
     }
+  } else if (p.id === 'rezola') {   // steel phone form + glowing screen
+    const phone = add(new THREE.Mesh(new THREE.BoxGeometry(0.42,0.82,0.07), steel));
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.7), accentSolid);
+    screen.position.z = 0.045; icon.add(screen);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.035,14,10), accentSolid);
+    dot.position.set(0,-0.34,0.05); icon.add(dot);
+  } else if (p.id === 'teka-glass') { // layered smoked-glass panes, steel edges
+    for (let i=0;i<3;i++) {
+      const pane = add(new THREE.Mesh(new THREE.BoxGeometry(0.62,0.78,0.035), smoked));
+      pane.position.set((i-1)*0.16, 0, (i-1)*0.14); pane.rotation.y = (i-1)*0.35;
+      const pe = new THREE.LineSegments(new THREE.EdgesGeometry(pane.geometry),
+        new THREE.LineBasicMaterial({ color:0xaeb9c4 }));
+      pe.position.copy(pane.position); pe.rotation.copy(pane.rotation); icon.add(pe);
+    }
   } else {                          // contact: steel speech form + accent dots
     const bubble = add(new THREE.Mesh(new THREE.SphereGeometry(0.4, 36, 26), steel));
     bubble.scale.set(1.15, 0.9, 0.72);
@@ -554,9 +577,9 @@ canvas.addEventListener('click', e => {
 
 function openProject(p) {
   state.focus = p;
-  document.getElementById('panelKicker').textContent = p.sub;
+  document.getElementById('panelKicker').textContent = (typeof lang!=='undefined' && lang==='ar') ? p.subAr : p.sub;
   document.getElementById('panelTitle').textContent = p.title;
-  document.getElementById('panelDesc').textContent = p.desc;
+  document.getElementById('panelDesc').textContent = (typeof lang!=='undefined' && lang==='ar') ? p.descAr : p.desc;
   document.getElementById('panelLinks').innerHTML = p.links
     .map(([t,u],i)=>`<a class="${i?'secondary':''}" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
   panel.classList.add('open'); panel.setAttribute('aria-hidden','false');
@@ -646,3 +669,114 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
   if (composer) composer.setSize(innerWidth, innerHeight);
 });
+
+// ---------- v5: i18n, auto tour, ambience, share + QR ----------
+let lang = localStorage.getItem('museum-lang') || 'en';
+const STR = {
+  en:{hint:'Scroll · Drag · Arrow keys — click a frame', wmSmall:'Portfolio Museum', wmScroll:'Scroll to enter',
+      tour:'▶ Auto tour', stop:'■ Stop tour', soundOff:'🔇 Ambience', soundOn:'🔊 Ambience', share:'↗ Share',
+      langBtn:'العربية', back:'← Back', copied:'Link copied ✓', qr:'Scan to visit'},
+  ar:{hint:'اسكرول · اسحب · الأسهم — دوس على لوحة', wmSmall:'متحف البورتفوليو', wmScroll:'اسكرول وادخل',
+      tour:'▶ جولة تلقائية', stop:'■ وقّف الجولة', soundOff:'🔇 الصوت', soundOn:'🔊 الصوت', share:'↗ مشاركة',
+      langBtn:'English', back:'رجوع →', copied:'اللينك اتنسخ ✓', qr:'امسح وادخل'},
+};
+const $ = id => document.getElementById(id);
+function applyLang() {
+  const s = STR[lang];
+  document.documentElement.lang = lang;
+  document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('hint').textContent = s.hint; $('wmSmall').textContent = s.wmSmall; $('wmScroll').textContent = s.wmScroll;
+  $('tourBtn').textContent = state.tour ? s.stop : s.tour;
+  $('soundBtn').textContent = amb.on ? s.soundOn : s.soundOff;
+  $('shareBtn').textContent = s.share; $('langBtn').textContent = s.langBtn;
+  $('backBtn').textContent = s.back;
+  $('qrText').innerHTML = `${s.qr}<br><b>tekadev.dev/museum</b>`;
+  for (const p of PROJECTS) p.label.innerHTML = `<b>${p.title}</b><span>${lang==='ar' ? p.subAr : p.sub}</span>`;
+  if (state.focus) { $('panelKicker').textContent = lang==='ar' ? state.focus.subAr : state.focus.sub;
+                     $('panelDesc').textContent = lang==='ar' ? state.focus.descAr : state.focus.desc; }
+  localStorage.setItem('museum-lang', lang);
+}
+$('langBtn').addEventListener('click', () => { lang = lang==='ar' ? 'en' : 'ar'; applyLang(); });
+
+// QR (library if loaded, text fallback otherwise); shown near the end / contact
+try { if (window.qrcode) { const qr = qrcode(0,'M'); qr.addData('https://tekadev.dev/museum/'); qr.make();
+  const c=$('qrCanvas'), g=c.getContext('2d'), n=qr.getModuleCount(), cell=c.width/n;
+  g.fillStyle='#eaf4fd'; g.fillRect(0,0,c.width,c.height); g.fillStyle='#0b1018';
+  for(let r=0;r<n;r++) for(let col=0;col<n;col++) if(qr.isDark(r,col)) g.fillRect(col*cell,r*cell,Math.ceil(cell),Math.ceil(cell));
+} } catch(e) {}
+setInterval(() => { $('qrCard').hidden = !((START_Z-state.z)/(START_Z-END_Z) > 0.82 || state.focus?.id==='contact'); }, 400);
+
+// share: native sheet, clipboard fallback
+$('shareBtn').addEventListener('click', async () => {
+  const data = { title:'YOSEF TEKA — Portfolio Museum', text:'tekadev.dev/museum', url:'https://tekadev.dev/museum/' };
+  try { if (navigator.share) await navigator.share(data);
+        else { await navigator.clipboard.writeText(data.url); toast(STR[lang].copied); } }
+  catch(e) { try { await navigator.clipboard.writeText(data.url); toast(STR[lang].copied); } catch(_){} }
+});
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200); }
+
+// ambient sound: generated gallery room tone + soft pad, off by default
+const amb = { on:false, ctx:null, gain:null, timer:null };
+function toggleAmbience() {
+  if (!amb.ctx) {
+    const ctx = amb.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    amb.gain = ctx.createGain(); amb.gain.gain.value = 0; amb.gain.connect(ctx.destination);
+    const len = ctx.sampleRate * 3, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i=0;i<len;i++){ const w = Math.random()*2-1; last = (last + 0.02*w)/1.02; d[i] = last*3.2; }
+    const noise = ctx.createBufferSource(); noise.buffer = buf; noise.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 420;
+    const ng = ctx.createGain(); ng.gain.value = 0.5;
+    noise.connect(lp).connect(ng).connect(amb.gain); noise.start();
+    for (const f of [110, 164.8, 220]) { const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f; g.gain.value=0.012; o.connect(g).connect(amb.gain); o.start(); }
+    const step = () => { if (!amb.on) return;               // soft distant footstep
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=180+Math.random()*80;
+      const g=ctx.createGain(); g.gain.setValueAtTime(0.16, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.16);
+      src.connect(bp).connect(g).connect(amb.gain); src.start(); src.stop(ctx.currentTime+0.2);
+      amb.timer = setTimeout(step, 1400 + Math.random()*2600); };
+    amb.step = step;
+  }
+  amb.on = !amb.on;
+  amb.ctx.resume();
+  amb.gain.gain.linearRampToValueAtTime(amb.on ? 0.14 : 0, amb.ctx.currentTime + 0.8);
+  if (amb.on) amb.step(); else clearTimeout(amb.timer);
+  $('soundBtn').setAttribute('aria-pressed', String(amb.on));
+  applyLang();
+}
+$('soundBtn').addEventListener('click', toggleAmbience);
+
+// auto tour: walk panel to panel, pause with info open; any input stops it
+state.tour = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function stopTour(){ if (!state.tour) return; state.tour = false; gsap.killTweensOf(state);
+  gsap.killTweensOf(camera.position); gsap.killTweensOf(lookTarget); applyLang(); }
+async function runTour() {
+  if (state.tour) return stopTour();
+  state.tour = true; applyLang();
+  if (state.focus) closePanel();
+  const walk = reduced ? 0.9 : 2.6, pause = reduced ? 1400 : 3400;
+  for (const p of PROJECTS) {
+    if (!state.tour) return;
+    await new Promise(res => gsap.to(state, { targetZ:p.z+7, duration:walk, ease:'power2.inOut', onComplete:res,
+      onUpdate:()=>{ if(!state.tour) res(); } }));
+    if (!state.tour) return;
+    openProject(p);
+    await sleep(pause);
+    if (!state.tour) return;
+    closePanel();
+    await sleep(reduced ? 350 : 900);
+  }
+  if (!state.tour) return;
+  await new Promise(res => gsap.to(state, { targetZ:END_Z+4, duration:walk, ease:'power2.inOut', onComplete:res }));
+  state.tour = false; applyLang();
+}
+$('tourBtn').addEventListener('click', runTour);
+addEventListener('wheel', () => { if (state.tour) stopTour(); }, { passive:true });
+canvas.addEventListener('pointerdown', () => { if (state.tour) stopTour(); });
+addEventListener('keydown', e => { if (state.tour && e.key !== 'Escape') stopTour(); });
+
+applyLang();
