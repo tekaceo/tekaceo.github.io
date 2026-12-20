@@ -1,0 +1,54 @@
+:root{--bg:#000E23;--cyan:#00EBD4;--red:#FE0E33;--white:#FDFFFC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--white);
+ font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+ padding:18px 26px;pointer-events:none;z-index:10;
+ background:linear-gradient(to bottom,rgba(0,14,35,.75),transparent)}
+.brand{font-weight:800;letter-spacing:.35em;font-size:15px}
+.brand::after{content:"";display:block;height:2px;margin-top:6px;background:linear-gradient(90deg,var(--cyan),var(--red))}
+.hint{font-size:11px;letter-spacing:.25em;text-transform:uppercase;opacity:.75}
+#wordmark{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ pointer-events:none;z-index:9;text-align:center;transition:opacity .2s linear}
+.wordmark-small{letter-spacing:.6em;font-size:12px;color:var(--cyan);text-transform:uppercase}
+#wordmark h1{font-size:clamp(44px,10vw,120px);font-weight:900;letter-spacing:.08em;line-height:1.05;
+ color:var(--white);
+ text-shadow:0 0 6px var(--cyan),0 0 24px rgba(0,235,212,.85),0 0 70px rgba(0,235,212,.55),
+  3px 3px 0 rgba(254,14,51,.55),6px 6px 0 rgba(0,14,35,.9)}
+.wordmark-line{width:min(520px,70vw);height:2px;margin:22px 0 14px;
+ background:linear-gradient(90deg,transparent,var(--cyan),var(--red),transparent)}
+#wordmark p{letter-spacing:.4em;font-size:12px;text-transform:uppercase;opacity:.85}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.plate{position:absolute;transform:translate(-50%,0);text-align:center;white-space:nowrap;
+ padding:7px 16px 6px;background:rgba(0,14,35,.72);border:1px solid rgba(0,235,212,.55);
+ box-shadow:0 0 18px rgba(0,235,212,.25);backdrop-filter:blur(4px)}
+.plate b{display:block;font-size:15px;letter-spacing:.35em}
+.plate span{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--cyan);margin-top:3px}
+#panel{position:fixed;top:0;right:0;height:100%;width:min(400px,88vw);z-index:20;
+ background:linear-gradient(160deg,rgba(0,14,35,.96),rgba(0,20,50,.92));
+ border-left:1px solid rgba(0,235,212,.6);box-shadow:-30px 0 80px rgba(0,0,0,.6);
+ padding:96px 36px 36px;transform:translateX(105%);transition:transform .65s cubic-bezier(.22,1,.36,1)}
+#panel.open{transform:translateX(0)}
+#backBtn{background:none;border:1px solid rgba(253,255,252,.4);color:var(--white);
+ padding:9px 18px;letter-spacing:.2em;text-transform:uppercase;font-size:11px;cursor:pointer;margin-bottom:42px}
+#backBtn:hover{border-color:var(--cyan);color:var(--cyan)}
+.panel-kicker{color:var(--red);letter-spacing:.45em;font-size:11px;text-transform:uppercase}
+#panel h2{font-size:44px;font-weight:900;letter-spacing:.06em;margin:12px 0 18px;
+ text-shadow:0 0 22px rgba(0,235,212,.45)}
+#panel p{line-height:1.75;opacity:.9;font-size:16px}
+#panelLinks{margin-top:34px;display:flex;flex-direction:column;gap:12px}
+#panelLinks a{color:var(--bg);background:var(--cyan);text-decoration:none;font-weight:800;
+ letter-spacing:.18em;text-transform:uppercase;font-size:13px;padding:15px 20px;text-align:center;
+ box-shadow:0 0 24px rgba(0,235,212,.35)}
+#panelLinks a:hover{background:var(--white)}
+#panelLinks a.secondary{background:transparent;color:var(--white);border:1px solid rgba(0,235,212,.7);box-shadow:none}
+#progressWrap{position:fixed;left:26px;right:26px;bottom:22px;height:3px;z-index:10;
+ background:rgba(253,255,252,.16)}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--red));
+ box-shadow:0 0 12px rgba(0,235,212,.8)}
+#fallback{position:fixed;inset:0;z-index:50;background:var(--bg);padding:80px 30px;text-align:center}
+#fallback a{color:var(--cyan)}
+@media(max-width:640px){.hint{display:none}#panel{padding-top:76px}#panel h2{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#panel{transition-duration:.15s}}

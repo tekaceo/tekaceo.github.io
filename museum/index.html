@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>YOSEF TEKA — Portfolio Museum</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D portfolio museum corridor"></canvas>
+<header id="hud">
+  <div class="brand">YOSEF TEKA</div>
+  <div class="hint">Scroll · Drag · Arrow keys — click a frame</div>
+</header>
+<div id="wordmark" aria-hidden="true">
+  <div class="wordmark-small">Portfolio Museum</div>
+  <h1>YOSEF&nbsp;TEKA</h1>
+  <div class="wordmark-line"></div>
+  <p>Scroll to enter</p>
+</div>
+<div id="labels"></div>
+<aside id="panel" aria-hidden="true">
+  <button id="backBtn" aria-label="Back to corridor">← Back</button>
+  <div class="panel-kicker" id="panelKicker">Project</div>
+  <h2 id="panelTitle"></h2>
+  <p id="panelDesc"></p>
+  <div id="panelLinks"></div>
+</aside>
+<div id="progressWrap"><div id="progressBar"></div></div>
+<div id="fallback" hidden>
+  <h2>YOSEF TEKA</h2>
+  <p>Your browser could not start WebGL. Visit the projects directly:</p>
+  <p><a href="https://tekadev.dev/noor">NOOR</a> · <a href="https://tekadev.dev/sweda-site/">SWEDA</a> · <a href="https://www.tiktok.com/@inla">TEKA DEV</a> · <a href="https://github.com/tekaceo">GitHub</a></p>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
