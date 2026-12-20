@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مكتبة تيكا — قارئ الكتب</title>
+<meta name="description" content="قارئ كتب عربي بتقليب صفحات واقعي">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#171310;--ink:#fff7ea;--muted:#cbb99f;--accent:#f59e0b;--accent2:#ea580c;--card:#2a2119;--line:#ffffff1c}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#7c2d1255,transparent),var(--bg);color:var(--ink);min-height:100dvh}
+button{font:inherit;cursor:pointer;border:0}
+.wrap{max-width:1080px;margin:auto;padding:20px 16px 48px}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px 18px}
+.logo{font-size:28px;font-weight:900}.logo span{color:var(--accent)}
+.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.streak{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#451a03,#7c2d12);border:1px solid #f59e0b66;border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px #0008}
+.sun{width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff7cc,#fbbf24 55%,#ea580c);display:grid;place-items:center;font-size:22px;box-shadow:0 0 24px #f59e0baa}
+.streak b{font-size:20px;display:block;line-height:1}.streak small{color:#fed7aa}
+.hero{background:linear-gradient(135deg,#431407,#9a3412 55%,#f59e0b);border-radius:26px;padding:24px;position:relative;overflow:hidden;box-shadow:0 24px 60px #0009}
+.hero:after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:#fff3c455;left:-70px;top:-120px}
+.hero h1{margin:0 0 8px;font-size:clamp(28px,6vw,44px);position:relative;z-index:1}
+.hero p{margin:0;color:#ffedd5;max-width:560px;line-height:1.8;position:relative;z-index:1}
+.continue{margin-top:18px;background:#fff;color:#431407;font-weight:800;border-radius:999px;padding:12px 20px;position:relative;z-index:1}
+h2{margin:28px 2px 14px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:right;color:var(--ink);transition:.25s}
+.book:hover{transform:translateY(-4px);border-color:#f59e0b88}
+.cover{aspect-ratio:2/3;border-radius:12px 4px 4px 12px;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;box-shadow:inset 6px 0 12px #0006,0 14px 28px #0008}
+.cover:before{content:"";position:absolute;inset:auto -30% -35% -30%;height:65%;background:#ffffff22;border-radius:50%}
+.cover .mark{font-size:34px}.cover h3{margin:0;font-size:22px;line-height:1.35;position:relative}.cover small{opacity:.85;position:relative}
+.book .meta{padding:10px 2px 2px}.book .meta b{display:block}.book .meta span{color:var(--muted);font-size:13px}
+.bar{height:6px;background:#ffffff1f;border-radius:99px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+#reader{display:none;min-height:100dvh;flex-direction:column}
+#reader.open{display:flex}
+body.reading{background:#100c09}body.reading #library{display:none}
+.rbar{display:flex;align-items:center;gap:8px;padding:12px 14px;max-width:980px;width:100%;margin:auto}
+.rbar .title{flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{background:#ffffff14;color:#fff;border:1px solid var(--line);border-radius:12px;min-width:42px;height:42px;padding:0 10px;font-size:17px}
+.icon.on{background:var(--accent);color:#431407}
+.stage{flex:1;display:grid;place-items:center;padding:6px 14px 14px;perspective:1600px}
+.bookwrap{width:min(680px,100%);height:min(74dvh,760px);position:relative;filter:drop-shadow(0 30px 50px #000b);touch-action:pan-y}
+.page{position:absolute;inset:0;border-radius:8px 18px 18px 8px;padding:34px clamp(22px,6vw,52px) 44px;overflow:hidden}
+.page:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000022,transparent 7%,transparent 93%,#00000018);pointer-events:none}
+.page .chap{font-size:13px;opacity:.65;margin-bottom:14px;font-weight:700}
+.page .text{line-height:2.05;text-align:justify;white-space:pre-line}
+.page .pnum{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.6}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;z-index:5;pointer-events:none}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:8px 18px 18px 8px;overflow:hidden}
+.flip .back{transform:rotateY(180deg)}
+.flip .shade{position:absolute;inset:0;background:linear-gradient(90deg,transparent,#0007);opacity:0;pointer-events:none;z-index:2}
+.theme-warm .stage{background:radial-gradient(800px 600px at 50% 0%,#f59e0b55,transparent),linear-gradient(180deg,#431407,#171310)}
+.theme-warm .page{background:linear-gradient(160deg,#fff8e7,#fde9c8);color:#3b2412}
+.theme-light .page{background:#fff;color:#222}
+.theme-sepia .page{background:#f1e2c4;color:#4a3419}
+.theme-dark .page{background:#1d1a17;color:#ece5d8}
+.controls{max-width:980px;width:100%;margin:auto;padding:0 14px 18px}
+.progress{height:8px;background:#ffffff1c;border-radius:99px;overflow:hidden;cursor:pointer}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s}
+.ctlrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.navbtn{background:#fff;color:#431407;font-weight:800;border-radius:999px;padding:11px 20px}
+.navbtn:disabled{opacity:.35}
+.group{display:flex;gap:6px;align-items:center}
+.drawer{position:fixed;inset:0;background:#000a;z-index:20;display:none}
+.drawer.open{display:block}
+.sheet{position:absolute;bottom:0;left:0;right:0;max-height:78dvh;overflow:auto;background:#241d17;border-radius:24px 24px 0 0;padding:20px;max-width:760px;margin:auto}
+.sheet h3{margin:0 0 14px}
+.item{display:block;width:100%;text-align:right;background:#ffffff0d;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:8px 0}
+.item small{color:var(--muted);display:block;margin-top:3px;line-height:1.6}
+.search{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:#171310;color:#fff;font:inherit}
+mark{background:#f59e0b;color:#431407;border-radius:3px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#fff;color:#431407;font-weight:800;padding:11px 18px;border-radius:999px;transition:.3s;z-index:30}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:560px){.streak small{display:none}.bookwrap{height:70dvh}.page{padding-top:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="library" class="wrap">
+  <header class="top">
+    <div><div class="logo">مكتبة <span>تيكا</span> 📚</div><div class="sub">اقرأ كل يوم، صفحة ورا صفحة</div></div>
+    <div class="streak"><div class="sun">☀️</div><div><b id="streakNum">23 يوم</b><small>سلسلة القراءة، كمّل كده!</small></div></div>
+  </header>
+  <section class="hero">
+    <h1>أهلًا بيك في مكتبتك 👋</h1>
+    <p>كتب عربية قصيرة بتقليب صفحات ورقي حقيقي. اسحب الصفحة أو دوس على طرفها، وحط علامة، وكمّل من مكان ما وقفت.</p>
+    <button class="continue" id="continueBtn">▶ كمّل القراءة</button>
+  </section>
+  <h2>📖 كتبك</h2>
+  <section class="grid" id="grid"></section>
+  <p style="color:var(--muted);font-size:13px;margin-top:26px">نصوص تجريبية أصلية مكتوبة للمكتبة دي، وتقدمك بيتحفظ على جهازك.</p>
+</main>
+<section id="reader" class="theme-warm">
+  <div class="rbar">
+    <button class="icon" id="backBtn" title="رجوع للمكتبة">⌂</button>
+    <div class="title" id="rTitle"></div>
+    <button class="icon" id="tocBtn" title="الفهرس">☰</button>
+    <button class="icon" id="searchBtn" title="بحث في الكتاب">🔍</button>
+    <button class="icon" id="bmBtn" title="علامة">🔖</button>
+  </div>
+  <div class="stage"><div class="bookwrap" id="bookwrap"></div></div>
+  <div class="controls">
+    <div class="progress" id="progress"><i></i></div>
+    <div class="ctlrow">
+      <button class="navbtn" id="prevBtn">→ السابقة</button>
+      <div class="group">
+        <button class="icon" id="fontMinus">A−</button>
+        <button class="icon" id="fontPlus">A+</button>
+        <button class="icon" data-theme="warm" title="دافئ برتقالي">🟠</button>
+        <button class="icon" data-theme="light" title="فاتح">⚪</button>
+        <button class="icon" data-theme="sepia" title="سيبيا">🟤</button>
+        <button class="icon" data-theme="dark" title="غامق">⚫</button>
+      </div>
+      <button class="navbtn" id="nextBtn">التالية ←</button>
+    </div>
+    <div id="pageInfo" style="text-align:center;color:var(--muted);font-size:13px;margin-top:8px"></div>
+  </div>
+</section>
+<div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const BOOKS=[
+{id:"code",title:"أول سطر كود",author:"تيكا ديف",mark:"💻",c1:"#0f766e",c2:"#134e4a",desc:"حكاية بداية البرمجة من الصفر",chapters:[
+["الباب الأول: الشاشة السوداء","في أول ليلة جلس سامي أمام شاشة سوداء لا تقول شيئًا. كان يظن أن البرمجة سرّ لا يعرفه إلا العباقرة، حتى كتب أول سطر صغير وطلب من الحاسوب أن يقول مرحبًا.\n\nظهرت الكلمة على الشاشة، فابتسم. لم يكن السطر عظيمًا، لكنه كان دليلًا أن الباب يُفتح بخطوة واحدة صغيرة، وأن الخوف أكبر من الحقيقة بكثير.\n\nفي اليوم التالي عاد، وكتب سطرين. وفي اليوم الذي بعده صنع آلة حاسبة بسيطة. هكذا تبدأ الحكايات الكبيرة دائمًا: بفضول صغير لا ينطفئ."],
+["الباب الثاني: الخطأ صديق","حين ظهر أول خطأ أحمر، أغلق سامي الحاسوب غاضبًا. ثم قرأ الرسالة ببطء، فاكتشف أن الحاسوب لا يسخر منه، بل يدلّه على مكان المشكلة بالضبط.\n\nتعلّم أن يسأل: ماذا حدث؟ وأين؟ ولماذا؟ صار كل خطأ درسًا قصيرًا، وكل إصلاح انتصارًا صغيرًا يستحق الاحتفال.\n\nوبعد أسابيع، صار ينظر إلى الأخطاء كما ينظر الملاح إلى البوصلة: لا تخيفه، بل ترشده."],
+["الباب الثالث: المشروع الأول","قرر سامي أن يصنع شيئًا يفيد أصدقاءه: صفحة صغيرة تحسب مصروفاتهم. رسم الفكرة على ورقة، ثم قسّمها إلى مهام صغيرة، وأنجز مهمة كل يوم.\n\nلم يكن المشروع كاملًا، لكنه كان حقيقيًا. وحين استخدمه أصدقاؤه لأول مرة، فهم أن البرمجة ليست أكوادًا فقط، بل حلّ مشكلات للناس.\n\nكتب في دفتره: ابدأ صغيرًا، وكمّل كل يوم، وستصل."]]},
+{id:"sea",title:"حكايات البحر",author:"قصص قصيرة",mark:"🌊",c1:"#0369a1",c2:"#082f49",desc:"حكايات من الميناء القديم",chapters:[
+["الفصل الأول: الفنار","كان الفنار العجوز يقف على طرف الميناء منذ مئة عام، يضيء للسفن طريقها في الليالي العاصفة. وكان الصيادون يقولون إن ضوءه يعرف أسماءهم واحدًا واحدًا.\n\nفي ليلة اشتد فيها الموج، خرجت سفينة صغيرة ولم تعد. ظل الفنار يرسل ضوءه حتى الفجر، وحين طلع النهار عادت السفينة تحمل سمكًا وضحكات.\n\nسأل طفل جدّه: هل الفنار ينام؟ فضحك الجد وقال: بعض الأشياء خُلقت لتسهر كي ينام غيرها مطمئنًا."],
+["الفصل الثاني: الرسالة في الزجاجة","وجدت ليلى زجاجة على الشاطئ فيها ورقة صفراء. كتب صاحبها: من يجد هذه الرسالة فليبتسم، فقد كنت حزينًا حين كتبتها وأردت أن أزرع فرحة في مكان لا أعرفه.\n\nابتسمت ليلى، وكتبت رسالة جديدة وضعتها في زجاجة أخرى، وألقتها في البحر عند الغروب.\n\nبعض الرسائل لا تحتاج عنوانًا، يكفيها قلب ينتظرها في مكان ما."]]},
+{id:"stars",title:"بين النجوم",author:"خيال علمي",mark:"🚀",c1:"#6d28d9",c2:"#2e1065",desc:"رحلة قصيرة إلى محطة فضائية",chapters:[
+["الفصل الأول: الإقلاع","عدّت نورا من عشرة إلى واحد، واهتزّ المقعد تحتها اهتزازًا خفيفًا. من النافذة الصغيرة رأت الأرض تبتعد وتصغر حتى صارت كرة زرقاء جميلة تسبح في الظلام.\n\nلم تشعر بالخوف كما توقعت، بل بدهشة صامتة. كل المدن التي تعرفها، وكل الناس الذين تحبهم، هناك على تلك الكرة الصغيرة.\n\nقالت في نفسها: كم نحن صغار، وكم أحلامنا كبيرة."],
+["الفصل الثاني: المحطة","في المحطة الفضائية كان كل شيء يطفو: القلم، وكوب الماء، وحتى ضحكات الطاقم بدت أخف. تعلّمت نورا أن تمشي بيديها وأن تنام وهي مربوطة بحزام.\n\nكل صباح كانت تنظر من القبة الزجاجية إلى شروق الشمس فوق الأرض، ست عشرة مرة في اليوم الواحد.\n\nوكتبت في دفترها: من هنا تبدو الحدود غير موجودة، ويبدو البشر عائلة واحدة."]]},
+{id:"garden",title:"حديقة الجدة",author:"حكاية دافئة",mark:"🌻",c1:"#65a30d",c2:"#365314",desc:"عن الصبر وزرع الأشياء الجميلة",chapters:[
+["الفصل الأول: البذرة","أعطت الجدة حفيدها بذرة صغيرة وقالت: هذه ليست بذرة فقط، هذه وعد. ازرعها واسقها كل يوم، ولا تستعجلها.\n\nمرّ أسبوع ولم يظهر شيء. قال الحفيد: إنها لا تعمل. ابتسمت الجدة: تحت التراب تعمل بصمت، مثل كل الأشياء الجميلة في بدايتها.\n\nوفي صباح مشمس، خرجت ورقة خضراء صغيرة تحيي النور."],
+["الفصل الثاني: الحصاد","كبرت النبتة وصارت عبّاد شمس طويلًا يتبع النور بوجهه. صار الحفيد يزور الحديقة كل يوم، لا ليسقي فقط، بل ليتعلم.\n\nقال لجدته: فهمت الآن. الأشياء الجميلة تحتاج وقتًا وصبرًا وحبًا.\n\nقالت الجدة وهي تضع بذرة جديدة في كفه: والآن دورك أن تعلّم غيرك."]]},
+{id:"city",title:"مدينة لا تنام",author:"رواية قصيرة",mark:"🌆",c1:"#be123c",c2:"#4c0519",desc:"ليلة واحدة في شوارع المدينة",chapters:[
+["الفصل الأول: منتصف الليل","حين نامت المدينة، استيقظت حكاياتها. عامل النظافة يغني، وبائع الشاي يعرف أسرار الحي كله، وقطة صغيرة تعبر الشارع كأنها ملكته.\n\nكان عمر يمشي بلا هدف، يحمل همّ يوم طويل. اشترى كوب شاي وجلس على الرصيف، فرأى المدينة بعين أخرى: متعبة، لكنها حية ودافئة.\n\nأحيانًا لا نحتاج أن نهرب من المدينة، بل أن نصغي إليها."],
+["الفصل الثاني: الفجر","مع أول ضوء، فتحت المخابز أبوابها وانتشرت رائحة الخبز. عاد عمر إلى بيته بخطوات أخف، وكتب في هاتفه: غدًا بداية جديدة.\n\nنامت حكايات الليل، واستيقظت حكايات النهار، وبقيت المدينة كما هي: لا تنام، بل تتبادل الورديات."]]},
+{id:"wisdom",title:"حكم وحكايات",author:"مختارات",mark:"🦉",c1:"#b45309",c2:"#451a03",desc:"حكايات قصيرة بعبرة كبيرة",chapters:[
+["حكاية الحجرين","حمل رجل حجرًا ثقيلًا كل يوم في طريقه إلى السوق، حتى تعب وسأل حكيمًا: لماذا أشعر أن حياتي ثقيلة؟ قال الحكيم: ضع الحجر.\n\nوضعه الرجل، فمشى خفيفًا لأول مرة منذ سنوات. قال الحكيم: كثير من أثقالنا نحملها باختيارنا، ونستطيع وضعها متى شئنا.\n\nمنذ ذلك اليوم، صار الرجل يسأل نفسه كل صباح: ما الحجر الذي سأضعه اليوم؟"],
+["حكاية المصباح","كان مصباح صغير يخجل من نوره أمام الشمس، حتى جاءت ليلة مظلمة فصار نوره الصغير دليل قرية كاملة.\n\nفهم المصباح أن قيمة النور لا تُقاس بحجمه، بل بالوقت الذي يضيء فيه.\n\nلا تستصغر ما عندك، فقد يكون هو ما يحتاجه العالم في ليلته المظلمة."]]}];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem("teka-reader-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("teka-reader-"+k,JSON.stringify(v))}catch(e){}}};
+(function(){const today=new Date().toDateString();let s=store.get("streak",{count:23,last:null});
+ if(s.last!==today){const y=new Date(Date.now()-864e5).toDateString();s.count=(s.last===y)?s.count+1:(s.last?s.count:23);s.last=today;store.set("streak",s)}
+ $("#streakNum").textContent=s.count+" يوم";})();
+function pagesOf(book){const pages=[];book.chapters.forEach(function(ch,ci){const paras=ch[1].split("\n\n");let cur="";
+ paras.forEach(function(p){if((cur+p).length>620&&cur){pages.push({chap:ch[0],ci:ci,text:cur});cur=""}cur+=(cur?"\n\n":"")+p});
+ if(cur)pages.push({chap:ch[0],ci:ci,text:cur})});return pages}
+BOOKS.forEach(b=>b.pages=pagesOf(b));
+let pos=store.get("pos",{}),marks=store.get("marks",{}),font=store.get("font",19),theme=store.get("theme","warm");
+let cur=null,page=0,flipping=false;
+function renderLibrary(){
+ $("#grid").innerHTML=BOOKS.map(function(b){const p=pos[b.id]||0,pct=Math.round((p+1)/b.pages.length*100);
+ return '<button class="book" data-id="'+b.id+'"><div class="cover" style="background:linear-gradient(160deg,'+b.c1+','+b.c2+')"><div class="mark">'+b.mark+'</div><div><h3>'+b.title+'</h3><small>'+b.author+'</small></div></div><div class="meta"><b>'+b.title+'</b><span>'+b.desc+'</span><div class="bar"><i style="width:'+(pos[b.id]!=null?pct:0)+'%"></i></div><span>'+(pos[b.id]!=null?"أكملت "+pct+"٪":"لم تبدأ بعد")+'</span></div></button>'}).join("");
+ document.querySelectorAll(".book").forEach(el=>el.onclick=()=>openBook(el.dataset.id));
+ const last=store.get("last",null),lb=BOOKS.find(b=>b.id===last);
+ $("#continueBtn").textContent=lb?"▶ كمّل: "+lb.title:"▶ ابدأ أول كتاب";
+}
+function pageHTML(b,i){const p=b.pages[i];return '<div class="chap">'+p.chap+'</div><div class="text" style="font-size:'+font+'px">'+p.text+'</div><div class="pnum">'+(i+1)+" / "+b.pages.length+"</div>"}
+function draw(){$("#bookwrap").innerHTML='<div class="page">'+pageHTML(cur,page)+"</div>";
+ $("#rTitle").textContent=cur.title+" — "+cur.author;
+ $("#pageInfo").textContent="صفحة "+(page+1)+" من "+cur.pages.length+" • "+Math.round((page+1)/cur.pages.length*100)+"٪";
+ $("#progress i").style.width=((page+1)/cur.pages.length*100)+"%";
+ $("#prevBtn").disabled=page===0;$("#nextBtn").disabled=page>=cur.pages.length-1;
+ $("#bmBtn").classList.toggle("on",(marks[cur.id]||[]).includes(page));
+ pos[cur.id]=page;store.set("pos",pos);store.set("last",cur.id);}
+function openBook(id,at){cur=BOOKS.find(b=>b.id===id);page=at!=null?at:(pos[id]||0);
+ document.body.classList.add("reading");$("#reader").className="open theme-"+theme;draw();window.scrollTo(0,0)}
+function flip(dir){if(flipping||!cur)return;const target=page+dir;if(target<0||target>=cur.pages.length)return;flipping=true;
+ const w=$("#bookwrap"),from=page;
+ w.innerHTML='<div class="page">'+pageHTML(cur,dir>0?target:from)+"</div>";
+ const f=document.createElement("div");f.className="flip";
+ const front=dir>0?from:target,back=dir>0?target:from;
+ f.innerHTML='<div class="face"><div class="page">'+pageHTML(cur,front)+'</div><div class="shade"></div></div><div class="face back"><div class="page">'+pageHTML(cur,back)+"</div></div>";
+ w.appendChild(f);
+ const start=dir>0?0:-180,end=dir>0?-180:0,t0=performance.now(),dur=620;
+ function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),a=start+(end-start)*e;
+  f.style.transform="rotateY("+a+"deg)";const sh=f.querySelector(".shade");if(sh)sh.style.opacity=Math.sin(k*Math.PI)*.85;
+  if(k<1)requestAnimationFrame(step);else{page=target;flipping=false;draw()}}
+ requestAnimationFrame(step);}
+$("#nextBtn").onclick=()=>flip(1);$("#prevBtn").onclick=()=>flip(-1);
+$("#backBtn").onclick=()=>{document.body.classList.remove("reading");$("#reader").className="";renderLibrary()};
+$("#continueBtn").onclick=()=>openBook(store.get("last",BOOKS[0].id));
+document.addEventListener("keydown",e=>{if(!document.body.classList.contains("reading"))return;
+ if(e.key==="ArrowLeft")flip(1);if(e.key==="ArrowRight")flip(-1);if(e.key==="Escape")closeDrawer()});
+(function(){const w=$("#bookwrap");let x0=null;
+ w.addEventListener("pointerdown",e=>x0=e.clientX);
+ w.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0,r=w.getBoundingClientRect(),rel=(e.clientX-r.left)/r.width;x0=null;
+  if(Math.abs(dx)>45)flip(dx<0?1:-1);else if(rel<.28)flip(1);else if(rel>.72)flip(-1)});})();
+$("#progress").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),k=1-(e.clientX-r.left)/r.width;
+ page=Math.max(0,Math.min(cur.pages.length-1,Math.round(k*(cur.pages.length-1))));draw()};
+$("#fontPlus").onclick=()=>{font=Math.min(26,font+1);store.set("font",font);draw()};
+$("#fontMinus").onclick=()=>{font=Math.max(15,font-1);store.set("font",font);draw()};
+document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{theme=b.dataset.theme;store.set("theme",theme);$("#reader").className="open theme-"+theme});
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+$("#bmBtn").onclick=()=>{marks[cur.id]=marks[cur.id]||[];const i=marks[cur.id].indexOf(page);
+ if(i>=0){marks[cur.id].splice(i,1);toast("اتشالت العلامة")}else{marks[cur.id].push(page);toast("اتحطت علامة على صفحة "+(page+1))}
+ store.set("marks",marks);draw()};
+function closeDrawer(){$("#drawer").classList.remove("open")}
+$("#drawer").onclick=e=>{if(e.target.id==="drawer")closeDrawer()};
+function bindGo(){document.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>{page=+el.dataset.go;closeDrawer();draw()})}
+$("#tocBtn").onclick=()=>{const seen={};let h="<h3>☰ فهرس "+cur.title+"</h3>";
+ cur.pages.forEach(function(p,i){if(!seen[p.ci]){seen[p.ci]=1;h+='<button class="item" data-go="'+i+'">'+p.chap+"<small>صفحة "+(i+1)+"</small></button>"}});
+ const bm=(marks[cur.id]||[]).slice().sort((a,b)=>a-b);
+ if(bm.length)h+="<h3 style='margin-top:20px'>🔖 علاماتك</h3>"+bm.map(i=>'<button class="item" data-go="'+i+'">صفحة '+(i+1)+"<small>"+cur.pages[i].chap+"</small></button>").join("");
+ $("#sheet").innerHTML=h;$("#drawer").classList.add("open");bindGo()};
+$("#searchBtn").onclick=()=>{$("#sheet").innerHTML="<h3>🔍 ابحث في «"+cur.title+"»</h3><input class='search' id='q' placeholder='اكتب كلمة...'><div id='res'></div>";
+ $("#drawer").classList.add("open");const q=$("#q");q.focus();
+ q.oninput=()=>{const v=q.value.trim();if(v.length<2){$("#res").innerHTML="";return}
+  let h="";cur.pages.forEach(function(p,i){const idx=p.text.indexOf(v);if(idx>=0){const sn=p.text.slice(Math.max(0,idx-40),idx+v.length+60).replace(v,"<mark>"+v+"</mark>");
+   h+='<button class="item" data-go="'+i+'">صفحة '+(i+1)+" — "+p.chap+"<small>..."+sn+"...</small></button>"}});
+  $("#res").innerHTML=h||"<p style='color:var(--muted)'>مفيش نتائج</p>";bindGo()}};
+renderLibrary();
+</script>
+</body>
+</html>
