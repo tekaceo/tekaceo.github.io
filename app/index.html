@@ -103,9 +103,9 @@
     <button class="btn" id="dl" type="button">حمّل نور</button>
 
     <p class="meta">
-      <span>أندرويد <bdi id="ver">1.14</bdi></span>
+      <span>أندرويد <bdi id="ver">1.21</bdi></span>
       <span class="dot"></span>
-      <span><bdi id="size">1.2</bdi> م.ب</span>
+      <span><bdi id="size">1.4</bdi> م.ب</span>
     </p>
 
     <p class="fine">لو التحميل مفتحش، اسمح للمتصفح ينزّل الملفات من الموقع ده.</p>
@@ -124,19 +124,10 @@
   var API = 'https://abacus.jasoncameron.dev';
   var NS = 'tekadev-noor-launch';
   var KEY = 'apk';
-  var APK = 'https://www.mediafire.com/file/klzs2gx1757hkwu/noor.apk/file';
+  var APK = 'https://www.mediafire.com/file/n4f1sa12ye2mhj4/Noor-1.21.apk/file';
 
   var btn = document.getElementById('dl');
 
-  /* رقم الإصدار والحجم من apk.json نفسه، مش مكتوبين بإيد */
-  fetch('/noor/apk.json', { cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (m) {
-      if (!m) return;
-      if (m.versionName) document.getElementById('ver').textContent = String(m.versionName);
-      if (m.sizeBytes) document.getElementById('size').textContent = (m.sizeBytes / 1048576).toFixed(1);
-    })
-    .catch(function () {});
 
   function go() { window.location.href = APK; }
 
