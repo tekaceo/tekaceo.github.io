@@ -256,20 +256,20 @@ footer{background:var(--navy2);color:#a8c8d4;padding:3rem 0 7rem;margin-top:84px
 </div></div></section>
 
 <section style="padding-top:0" id="dashboard"><div class="wrap">
-<div class="sec-head"><span class="chip">للطاقم الطبي</span><h2>لوحة تحكم الطبيب</h2><p>كل حجوزات اليوم وملفات المرضى قدامك لحظة بلحظة — من غير دفتر ولا مكالمات.</p></div>
+<div class="sec-head"><span class="chip">للطاقم الطبي</span><h2>لوحة تحكم الطبيب</h2><p>حجوزات المتصفح التجريبية بتظهر هنا فوراً. النسخة الكاملة بقاعدة بيانات تربط كل الأجهزة.</p></div>
 <div class="dash">
 <div class="dash-head"><h2>أهلاً، د. زكريا 👋</h2><span class="live"><i></i> مباشر — حجوزات اليوم</span></div>
 <div class="kpis">
-<div class="kpi"><b>18</b><span>موعد النهاردة</span></div>
+<div class="kpi"><b id="kTotal">0</b><span>موعد النهاردة</span></div>
 <div class="kpi"><b>11</b><span>تم الكشف</span></div>
 <div class="kpi"><b>5</b><span>في الانتظار</span></div>
-<div class="kpi"><b>2</b><span>حجز جديد أونلاين</span></div>
+<div class="kpi"><b id="kOnline">0</b><span>حجز أونلاين محفوظ</span></div>
 <div class="kpi"><b>4.9 ★</b><span>تقييم هذا الشهر</span></div>
 </div>
 <div class="dash-cols">
 <div class="dash-card"><h4>📊 حجوزات الأسبوع</h4><div class="bars" id="bars"></div><div style="height:1.8rem"></div><p style="color:#a8c8d4;font-size:.88rem">أعلى يوم: الخميس — مواعيد العمل 1 ظهراً حتى 5 عصراً.</p></div>
 <div class="dash-card"><h4>🗓️ مواعيد النهاردة</h4>
-<table><tr><th>الوقت</th><th>المريض</th><th>الخدمة</th><th>الحالة</th></tr>
+<table id="dashTable"><tr><th>الوقت</th><th>المريض</th><th>الخدمة</th><th>الحالة</th></tr>
 <tr><td>1:00 م</td><td>أ. محمود</td><td>متابعة جيوب أنفية</td><td><span class="st ok">تم</span></td></tr>
 <tr><td>1:30 م</td><td>س. هبة</td><td>قياس سمع</td><td><span class="st ok">تم</span></td></tr>
 <tr><td>2:00 م</td><td>طفل — يوسف</td><td>التهاب أذن وسطى</td><td><span class="st wait">انتظار</span></td></tr>
@@ -357,17 +357,26 @@ box.className='sym-result show';
 box.innerHTML=`<b style="font-size:1.1rem">الخدمة الأنسب ليك: ${best}</b><p style="color:#c9e4ec;margin:.4rem 0 1rem">${urgent?'<span class="warn">⏰ يُفضل تحجز في أقرب موعد متاح (خلال 24–48 ساعة).</span>':'تقدر تحجز في الموعد اللي يناسبك خلال الأسبوع.'}</p><a class="btn btn-teal" href="#booking" onclick="pickService('${best}')">احجز ${best} ←</a>`;}
 const slotTimes=["1:00 م","1:30 م","2:00 م","2:30 م","3:00 م","3:30 م","4:00 م","4:30 م"];
 let chosenSlot="";
-function renderSlots(){document.getElementById('slots').innerHTML=slotTimes.map((t,i)=>{
-const full=(i*7+new Date(document.getElementById('pdate').value||Date.now()).getDate())%5===0;
+const KEY='clinicBookingsV1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}};const save=b=>localStorage.setItem(KEY,JSON.stringify(b));
+function esc(x){const d=document.createElement('div');d.textContent=x;return d.innerHTML}
+function renderDash(){const b=load().sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));document.getElementById('kOnline').textContent=b.length;document.getElementById('kTotal').textContent=b.length;
+const t=document.getElementById('dashTable');t.querySelectorAll('tr.local').forEach(r=>r.remove());
+b.forEach(x=>{const r=document.createElement('tr');r.className='local';r.innerHTML=`<td>${esc(x.slot)}</td><td>${esc(x.name)}</td><td>${esc(x.service)} — ${esc(x.branch)}</td><td><span class="st new">جديد</span></td>`;t.appendChild(r)});}
+function renderSlots(){const booked=new Set(load().filter(x=>x.date===document.getElementById('pdate').value&&x.branch===document.getElementById('pbranch').value).map(x=>x.slot));
+document.getElementById('slots').innerHTML=slotTimes.map((t,i)=>{
+const full=booked.has(t);
 return `<button type="button" class="slot ${full?'full':''} ${t===chosenSlot?'on':''}" ${full?'disabled':''} data-t="${t}">${t}</button>`;}).join('');}
 document.getElementById('slots').addEventListener('click',e=>{const b=e.target.closest('.slot:not(.full)');if(!b)return;chosenSlot=b.dataset.t;renderSlots();});
 const dateInput=document.getElementById('pdate');
 dateInput.min=new Date().toISOString().split('T')[0];dateInput.value=dateInput.min;
-dateInput.addEventListener('change',()=>{chosenSlot="";renderSlots();});renderSlots();
+dateInput.addEventListener('change',()=>{chosenSlot="";renderSlots();});document.getElementById('pbranch').addEventListener('change',()=>{chosenSlot='';renderSlots();});renderSlots();renderDash();
 document.getElementById('bookForm').addEventListener('submit',e=>{e.preventDefault();
 const name=document.getElementById('pname').value.trim(),phone=document.getElementById('pphone').value.trim();
 if(!/^01[0-9]{9}$/.test(phone.replace(/\s/g,''))){toast('⚠️ اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)');return;}
 if(!chosenSlot){toast('⚠️ اختار موعد من المواعيد المتاحة');return;}
+const branch=document.getElementById('pbranch').value,all=load();
+if(all.some(x=>x.date===dateInput.value&&x.branch===branch&&x.slot===chosenSlot)){toast('⚠️ الموعد ده اتحجز، اختار موعد تاني');chosenSlot='';renderSlots();return;}
+all.push({name,phone,service:sel.value,branch,date:dateInput.value,slot:chosenSlot,note:document.getElementById('pnote').value.trim(),createdAt:new Date().toISOString()});save(all);renderDash();renderSlots();
 const day=new Date(dateInput.value).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
 document.getElementById('modalText').innerHTML=`أهلاً <b>${name}</b>، حجزك لـ<b>${sel.value}</b> فرع <b>${document.getElementById('pbranch').value}</b><br>يوم ${day} الساعة ${chosenSlot}.<br>هنبعتلك تأكيد وتذكير واتساب قبل الموعد بساعتين. 🔔`;
 document.getElementById('modalWa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`أهلاً، أنا ${name}. عاوز أأكد حجز ${sel.value} فرع ${document.getElementById('pbranch').value} يوم ${day} الساعة ${chosenSlot}.`)}`;
