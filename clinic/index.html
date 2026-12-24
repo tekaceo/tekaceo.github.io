@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#063b4d">
+<title>عيادة الأنف والأذن والحنجرة | د. زكريا فايق</title>
+<style>
+:root{--navy:#1F3892;--navy2:#14245f;--teal:#0056FF;--teal2:#00DEE3;--cyan:#5DB4FF;--bg:#f3f7ff;--ink:#16224d;--muted:#5b6b8c;--line:#dbe7ff;--gold:#f5b544;--radius:20px;--shadow:0 18px 45px rgba(6,59,77,.13)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;overflow-x:hidden}
+a{text-decoration:none;color:inherit}.wrap{width:min(1180px,92%);margin-inline:auto}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;cursor:pointer;font:inherit;font-weight:800;padding:.85rem 1.6rem;border-radius:999px;transition:.25s;font-size:1rem}
+.btn-teal{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#03323d;box-shadow:0 10px 25px rgba(0,180,162,.35)}
+.btn-teal:hover{transform:translateY(-2px)}.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.btn-wa{background:#22c55e;color:#fff;box-shadow:0 10px 25px rgba(34,197,94,.35)}
+.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;background:#e6f7f5;color:#067a6e;font-weight:800;padding:.3rem .9rem;border-radius:999px;font-size:.85rem}
+section{padding:84px 0}.sec-head{text-align:center;max-width:680px;margin:0 auto 44px}
+.sec-head h2{font-size:clamp(1.7rem,4vw,2.4rem);color:var(--navy);margin:.6rem 0 .4rem}.sec-head p{color:var(--muted)}
+header{position:fixed;inset-inline:0;top:0;z-index:60;background:rgba(4,42,56,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;color:#fff}
+.logo{display:flex;align-items:center;gap:.7rem;font-weight:900;font-size:1.1rem}
+.logo-badge{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--teal2),var(--cyan));display:grid;place-items:center;font-size:1.35rem}
+.logo small{display:block;font-weight:600;font-size:.72rem;color:#a8d8e2}
+.nav-links{display:flex;gap:1.6rem;font-weight:700;font-size:.95rem}.nav-links a{opacity:.88}.nav-links a:hover{color:var(--teal2)}
+.nav .btn{padding:.55rem 1.2rem;font-size:.92rem}@media(max-width:860px){.nav-links{display:none}}
+.hero{position:relative;background:radial-gradient(700px 420px at 12% 8%,rgba(0,214,192,.35),transparent 60%),radial-gradient(600px 400px at 92% 90%,rgba(56,189,248,.30),transparent 60%),linear-gradient(150deg,var(--navy2),var(--navy) 55%,#075a6b);color:#fff;padding:150px 0 90px;overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:70px;background:var(--bg);clip-path:ellipse(75% 100% at 50% 115%)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:3rem;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero .chip{background:rgba(0,214,192,.18);color:var(--teal2)}
+.hero h1{font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.3;margin:1rem 0 .6rem;font-weight:900}
+.hero h1 .grad{background:linear-gradient(90deg,var(--teal2),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:#c9e4ec;font-size:1.12rem;max-width:560px}
+.doc-line{display:flex;align-items:center;gap:.8rem;margin:1.4rem 0;flex-wrap:wrap}
+.doc-ava{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#fff,#bfe9f2);display:grid;place-items:center;font-size:1.7rem;border:3px solid var(--teal2)}
+.doc-line b{font-size:1.1rem}.doc-line span{display:block;font-size:.85rem;color:#a8d8e2}
+.editable{background:rgba(245,181,68,.2);color:var(--gold);border:1px dashed rgba(245,181,68,.6);padding:.1rem .6rem;border-radius:999px;font-size:.72rem;font-weight:800}
+.hero-cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.hero-stats{display:flex;gap:2.2rem;margin-top:2.4rem;flex-wrap:wrap}
+.hero-stats b{font-size:1.55rem;display:block;color:var(--teal2)}.hero-stats span{font-size:.85rem;color:#a8d8e2}
+.phone-wrap{position:relative;width:min(300px,82vw);margin-inline:auto;perspective:1200px}
+.phone-wrap::before{content:"";position:absolute;inset:12% -14% -4%;background:radial-gradient(closest-side,rgba(0,222,227,.45),rgba(0,86,255,.18) 55%,transparent 75%);filter:blur(28px);z-index:0}
+.phone{position:relative;z-index:1;width:100%;background:linear-gradient(150deg,#4a5568,#10141c 18%,#2b3342 42%,#0a0e15 70%,#3d4657);border-radius:48px;padding:10px;aspect-ratio:9/19.5;box-shadow:0 50px 90px -18px rgba(0,0,0,.65),0 24px 40px rgba(0,20,60,.45),inset 0 0 0 2px rgba(255,255,255,.14),inset 0 0 0 4px rgba(0,0,0,.55);transform:rotate(-1.5deg)}
+.phone::before,.phone::after{content:"";position:absolute;left:-3px;width:3px;border-radius:3px;background:linear-gradient(180deg,#5b6678,#161c26)}
+.phone::before{top:128px;height:54px;box-shadow:0 62px 0 #232b38}
+.phone::after{left:auto;right:-3px;top:150px;height:84px}
+.phone-screen{position:relative;background:linear-gradient(180deg,#eef5ff,#f8fbff 40%,#fff);border-radius:39px;overflow:hidden;height:100%;min-height:0;display:flex;flex-direction:column;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.phone-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,0) 32%);pointer-events:none;z-index:5}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:92px;height:25px;background:#05080f;border-radius:999px;z-index:6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.island::after{content:"";position:absolute;top:50%;right:16px;transform:translateY(-50%);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3d5a80,#0a1220 70%)}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:.62rem 1.35rem .1rem;font-size:.78rem;font-weight:800;color:#fff;position:relative;z-index:2;direction:ltr}
+.statusbar .sb-icons{letter-spacing:2px;font-size:.7rem}
+.app-top{background:radial-gradient(240px 150px at 85% -20%,rgba(0,222,227,.55),transparent 65%),linear-gradient(140deg,#14245f,var(--navy) 45%,var(--teal));color:#fff;padding:.25rem 1rem .72rem;border-radius:0 0 26px 26px;position:relative}
+.app-user{display:flex;align-items:center;gap:.55rem;margin-top:.4rem}
+.app-ava{width:40px;height:40px;border-radius:15px;background:linear-gradient(140deg,#fff,#cfe9ff);display:grid;place-items:center;font-size:1.35rem;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.app-user small{color:#bcd7ff;display:block;line-height:1.35;font-size:.74rem}
+.app-user h3{font-size:1.02rem;line-height:1.4}
+.app-bell{margin-inline-start:auto;width:36px;height:36px;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;font-size:1.05rem;position:relative}
+.app-bell::after{content:"";position:absolute;top:9px;inset-inline-end:10px;width:8px;height:8px;border-radius:50%;background:#ff5a5a;border:2px solid #27408f}
+.app-search{margin-top:.58rem;background:rgba(255,255,255,.96);border-radius:14px;padding:.42rem .8rem;font-size:.83rem;color:#7c8db0;display:flex;gap:.5rem;align-items:center;box-shadow:0 10px 22px rgba(3,20,70,.28)}
+.app-body{padding:.62rem .85rem .4rem;flex:1;min-height:0}
+.app-sec{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:900;color:var(--navy);margin:.05rem 0 .45rem}
+.app-sec span{font-size:.72rem;color:var(--teal);font-weight:800}
+.app-card{background:#fff;border:1px solid #e4edff;border-radius:18px;padding:.56rem;margin-bottom:.4rem;box-shadow:0 12px 26px rgba(20,50,140,.09)}
+.app-card b{font-size:.92rem}.app-card small{color:var(--muted);display:block;font-size:.78rem;line-height:1.6}
+.app-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.appt{background:linear-gradient(135deg,var(--teal),#2f8bff 60%,var(--teal2));color:#fff;border:0;box-shadow:0 16px 32px rgba(0,86,255,.35)}
+.appt small{color:#d9f2ff}.appt .pill{background:rgba(255,255,255,.22);color:#fff}
+.appt-main{display:flex;gap:.65rem;align-items:center;margin-top:.4rem}
+.appt-date{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:.34rem .65rem;text-align:center;line-height:1.25;min-width:58px}
+.appt-date b{font-size:1.25rem;display:block}.appt-date span{font-size:.7rem;color:#d9f2ff}
+.pill{font-size:.7rem;font-weight:800;padding:.14rem .6rem;border-radius:999px;background:#e3fbf3;color:#067a5e;white-space:nowrap}
+.pill.gold{background:#fdf1da;color:#a86e07}.pill.blue{background:#e6efff;color:var(--teal)}
+.hear-bars{display:flex;align-items:flex-end;gap:5px;height:18px;margin-top:.32rem;direction:ltr}
+.hear-bars i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--teal2),var(--teal))}
+.med-prog{height:7px;border-radius:99px;background:#e8efff;margin-top:.4rem;overflow:hidden}
+.med-prog i{display:block;height:100%;width:66%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.app-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;text-align:center;font-size:.66rem;font-weight:800;color:var(--navy);margin-bottom:.5rem}
+.app-quick div{background:#fff;border:1px solid #e4edff;border-radius:16px;padding:.42rem .1rem .34rem;box-shadow:0 10px 20px rgba(20,50,140,.07)}
+.app-quick span{width:33px;height:33px;margin:0 auto .22rem;border-radius:13px;display:grid;place-items:center;font-size:1.15rem}
+.q1 span{background:#e6efff}.q2 span{background:#e0fbf8}.q3 span{background:#fdf1da}.q4 span{background:#e7f9ee}
+.app-install{display:none;width:100%;justify-content:center;border-radius:15px;padding:.62rem;font-size:.9rem;box-shadow:0 14px 28px rgba(0,140,200,.35)}
+.app-nav{display:flex;justify-content:space-around;align-items:center;padding:.42rem .4rem .22rem;border-top:1px solid #e4edff;background:rgba(255,255,255,.96);font-size:.66rem;font-weight:800;color:#93a3c2}
+.app-nav div{text-align:center;padding:.32rem .8rem;border-radius:999px}
+.app-nav span{display:block;font-size:1rem;line-height:1.25}
+.app-nav .on{background:#e6efff;color:var(--teal)}
+.home-bar{width:112px;height:5px;border-radius:99px;background:#10141c;margin:.25rem auto .45rem;opacity:.85}
+.float-note{position:absolute;z-index:2;background:rgba(255,255,255,.96);color:var(--ink);border-radius:18px;padding:.65rem .9rem;box-shadow:0 22px 44px rgba(0,10,40,.4);font-size:.78rem;font-weight:800;display:flex;gap:.55rem;align-items:center}
+.float-note small{display:block;color:var(--muted);font-weight:600;font-size:.7rem}
+.fn1{top:112px;inset-inline-start:-96px;transform:rotate(-3deg)}
+.fn2{bottom:142px;inset-inline-end:-92px;transform:rotate(2deg)}
+@media(max-width:1100px){.float-note{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
+.svc{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem;transition:.25s;position:relative}
+.svc:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.svc .ico{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.7rem;margin-bottom:1rem;background:linear-gradient(135deg,#e6f7f5,#e0f2fe)}
+.svc h3{color:var(--navy);margin-bottom:.35rem}.svc p{color:var(--muted);font-size:.94rem}
+.svc .price{margin-top:.9rem;font-weight:900;color:var(--teal)}
+.svc .book-link{position:absolute;top:1.2rem;inset-inline-end:1.2rem;font-size:.8rem;font-weight:800;color:var(--cyan)}
+.checker{background:linear-gradient(150deg,var(--navy2),#075a6b);color:#fff;border-radius:32px;padding:2.6rem;box-shadow:var(--shadow)}
+@media(max-width:640px){.checker{padding:1.6rem}}
+.checker h2{font-size:clamp(1.5rem,3.6vw,2.1rem)}.checker .sub{color:#b7dbe5;margin-bottom:1.6rem}
+.sym-grid{display:flex;flex-wrap:wrap;gap:.6rem}
+.sym{border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;font:inherit;font-weight:700}
+.sym.on{background:linear-gradient(135deg,var(--teal2),var(--teal));color:#03323d;border-color:transparent}
+.sym-result{margin-top:1.6rem;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:1.3rem;display:none}
+.sym-result.show{display:block}.sym-result .warn{color:var(--gold);font-weight:800}
+.disclaimer{font-size:.8rem;color:#9fc6d1;margin-top:1rem}
+.book-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:start}
+@media(max-width:900px){.book-grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:26px;padding:2rem;box-shadow:var(--shadow)}
+.panel h3{color:var(--navy);margin-bottom:1.2rem;font-size:1.3rem}
+.field{margin-bottom:1rem}label{display:block;font-weight:800;font-size:.9rem;margin-bottom:.35rem;color:var(--navy)}
+input,select,textarea{width:100%;font:inherit;padding:.8rem 1rem;border:1.5px solid var(--line);border-radius:14px;background:#fbfdfe}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.slots{display:flex;flex-wrap:wrap;gap:.5rem}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:.45rem .95rem;cursor:pointer;font:inherit;font-weight:800}
+.slot.on{background:var(--navy);color:#fff}.slot.full{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.info-list{list-style:none;display:grid;gap:1rem}.info-list li{display:flex;gap:.8rem;align-items:flex-start}
+.info-list .ico{width:46px;height:46px;flex:none;border-radius:14px;background:#e6f7f5;display:grid;place-items:center;font-size:1.25rem}
+.info-list b{color:var(--navy);display:block}.info-list span{color:var(--muted);font-size:.92rem}
+.dash{background:#0b2531;border-radius:32px;padding:2.2rem;color:#e6f2f6;box-shadow:var(--shadow)}
+@media(max-width:640px){.dash{padding:1.3rem}}
+.dash-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.6rem}
+.live{display:inline-flex;gap:.45rem;align-items:center;background:rgba(34,197,94,.15);color:#4ade80;padding:.25rem .8rem;border-radius:999px;font-size:.8rem;font-weight:800}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:1.4rem}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:1.1rem}
+.kpi b{font-size:1.7rem;display:block;color:var(--teal2)}.kpi span{font-size:.83rem;color:#a8c8d4}
+.dash-cols{display:grid;grid-template-columns:1fr 1.2fr;gap:1.4rem}@media(max-width:860px){.dash-cols{grid-template-columns:1fr}}
+.dash-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:1.3rem}
+.dash-card h4{margin-bottom:1rem}
+.bars{display:flex;align-items:flex-end;gap:.55rem;height:130px}
+.bar{flex:1;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--teal2),var(--teal));position:relative;min-height:8px}
+.bar small{position:absolute;bottom:-1.55rem;inset-inline:0;text-align:center;font-size:.68rem;color:#a8c8d4}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.55rem .4rem;text-align:right;border-bottom:1px solid rgba(255,255,255,.08)}th{color:#a8c8d4;font-size:.8rem}
+.st{font-size:.72rem;font-weight:800;padding:.12rem .6rem;border-radius:999px}
+.st.ok{background:rgba(34,197,94,.18);color:#4ade80}.st.wait{background:rgba(245,181,68,.18);color:var(--gold)}.st.new{background:rgba(56,189,248,.18);color:var(--cyan)}
+.review{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.6rem}
+.stars{color:var(--gold);letter-spacing:2px}.review p{color:var(--muted);margin:.6rem 0}.review b{color:var(--navy)}
+.faq{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:.7rem;overflow:hidden}
+.faq button{width:100%;text-align:right;background:none;border:0;font:inherit;font-weight:800;color:var(--navy);padding:1.05rem 1.3rem;cursor:pointer;display:flex;justify-content:space-between}
+.faq .ans{display:none;padding:0 1.3rem 1.1rem;color:var(--muted)}.faq.open .ans{display:block}
+.cta-band{background:linear-gradient(135deg,var(--teal),#0a7d96);border-radius:32px;color:#fff;padding:3rem 2rem;text-align:center}
+.cta-band p{color:#d9f5f1;margin-bottom:1.6rem}
+footer{background:var(--navy2);color:#a8c8d4;padding:3rem 0 7rem;margin-top:84px}
+.foot{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap}footer b{color:#fff}
+.wa-float{position:fixed;bottom:22px;inset-inline-start:22px;z-index:70;width:60px;height:60px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-size:1.8rem;box-shadow:0 14px 30px rgba(34,197,94,.45)}
+.bottom-nav{display:none}
+@media(max-width:760px){section{padding:56px 0}
+.bottom-nav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:65;background:rgba(255,255,255,.94);border-top:1px solid var(--line);justify-content:space-around;padding:.55rem .3rem;font-size:.68rem;font-weight:800;color:var(--muted)}
+.bottom-nav div{text-align:center}.bottom-nav span{display:block;font-size:1.2rem}.bottom-nav .on{color:var(--teal)}
+.wa-float{bottom:92px}footer{padding-bottom:9rem}}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(4,42,56,.65);display:none;place-items:center;padding:1rem}
+.modal.show{display:grid}.modal-box{background:#fff;border-radius:26px;padding:2.2rem;max-width:440px;width:100%;text-align:center}
+.modal-box .big{font-size:3.2rem}.modal-box h3{color:var(--navy);margin:.5rem 0}.modal-box p{color:var(--muted);margin-bottom:1.3rem}
+.toast{position:fixed;bottom:100px;inset-inline:0;margin-inline:auto;width:fit-content;max-width:92%;z-index:95;background:var(--navy);color:#fff;padding:.8rem 1.4rem;border-radius:999px;font-weight:800;display:none}
+.toast.show{display:block}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#top"><span class="logo-badge">👂</span><span>عيادة الأنف والأذن والحنجرة<small>ENT Clinic</small></span></a>
+<nav class="nav-links"><a href="#services">الخدمات</a><a href="#checker">افحص أعراضك</a><a href="#booking">احجز موعد</a><a href="#app">التطبيق</a><a href="#dashboard">لوحة الطبيب</a></nav>
+<a class="btn btn-teal" href="#booking">احجز دلوقتي</a>
+</div></header>
+
+<div class="hero" id="top"><div class="wrap hero-grid">
+<div>
+<span class="chip">✦ أحدث أجهزة المناظير وقياس السمع</span>
+<h1>سمعك وتنفسك<br>يستاهلوا <span class="grad">رعاية متخصصة</span></h1>
+<p class="lead">تشخيص دقيق وعلاج حديث لمشاكل الأنف والأذن والحنجرة للكبار والأطفال — من غير انتظار طويل، وبحجز أونلاين في دقيقة.</p>
+<div class="doc-line"><div class="doc-ava">🩺</div><div><b>د. زكريا فايق</b><span>أخصائي الأنف والأذن والحنجرة</span></div></div>
+<div class="hero-cta">
+<a class="btn btn-teal" href="#booking">📅 احجز موعدك</a>
+<a class="btn btn-wa" href="https://wa.me/201224188541" target="_blank" rel="noopener">💬 واتساب العيادة</a>
+<a class="btn btn-ghost" href="#checker">عندي أعراض… أبدأ منين؟</a>
+</div>
+<div class="hero-stats">
+<div><b>+12,000</b><span>حالة تم علاجها</span></div>
+<div><b>4.9 ★</b><span>تقييم المرضى</span></div>
+<div><b>15 دقيقة</b><span>متوسط وقت الانتظار</span></div>
+</div>
+</div>
+
+<div class="phone-wrap">
+<div class="float-note fn1">✅<span>تم تأكيد حجزك<small>الخميس · 3:30 عصراً</small></span></div>
+<div class="float-note fn2">👂<span>نتيجة قياس السمع جاهزة<small>اضغط لعرض التقرير</small></span></div>
+<div class="phone" id="app"><div class="phone-screen">
+<div class="island"></div>
+<div class="app-top">
+<div class="statusbar"><span>9:41</span><span class="sb-icons">5G ▂▄▆▇ ▭</span></div>
+<div class="app-user"><div class="app-ava">🩺</div><div><small>أهلاً بيك 👋</small><h3>عيادة د. زكريا فايق</h3></div><div class="app-bell">🔔</div></div>
+<div class="app-search">🔍 ابحث عن خدمة أو عرض…</div>
+</div>
+<div class="app-body">
+<div class="app-quick"><div class="q1"><span>📅</span>حجز</div><div class="q2"><span>👂</span>فحص سمع</div><div class="q3"><span>💊</span>روشتاتي</div><div class="q4"><span>💬</span>اسألنا</div></div>
+<div class="app-card appt"><div class="app-row"><b>موعدك القادم</b><span class="pill">مؤكد ✓</span></div>
+<div class="appt-main"><div class="appt-date"><b>26</b><span>الخميس</span></div><div><b>3:30 عصراً</b><small>كشف ومتابعة جيوب أنفية · فرع ميدان الجيزة</small></div></div></div>
+<div class="app-sec">تقاريرك <span>عرض الكل</span></div>
+<div class="app-card"><div class="app-row"><b>نتيجة قياس السمع</b><span class="pill gold">جديدة</span></div><small>اضغط لعرض التقرير وتوصيات الطبيب</small>
+<div class="hear-bars"><i style="height:45%"></i><i style="height:65%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:70%"></i><i style="height:95%"></i><i style="height:85%"></i><i style="height:100%"></i></div></div>
+<div class="app-card"><div class="app-row"><b>💊 تذكير بالدواء</b><span class="pill blue">9:00 م</span></div><small>بخاخ الأنف — جرعة المساء · التزامك الأسبوع ده 66%</small>
+<div class="med-prog"><i></i></div></div>
+<button class="btn btn-teal app-install" onclick="toast('📲 دي نسخة تجريبية — التطبيق هيتثبت على موبايل المريض')">📲 ثبّت التطبيق على موبايلك</button>
+</div>
+<div class="app-nav"><div class="on"><span>🏠</span>الرئيسية</div><div><span>📅</span>مواعيدي</div><div><span>📋</span>ملفي</div><div><span>👤</span>حسابي</div></div>
+<div class="home-bar"></div>
+</div></div>
+</div>
+</div></div>
+
+<section id="services"><div class="wrap">
+<div class="sec-head"><span class="chip">خدماتنا</span><h2>كل ما يخص الأنف والأذن والحنجرة في مكان واحد</h2><p>أسعار استرشادية — يتم تأكيدها عند الحجز.</p></div>
+<div class="grid" id="svcGrid"></div>
+</div></section>
+
+<section style="padding-top:0" id="checker"><div class="wrap"><div class="checker">
+<span class="chip" style="background:rgba(0,214,192,.18);color:var(--teal2)">مساعد ذكي</span>
+<h2 style="margin-top:.6rem">حاسس بإيه؟ اختار أعراضك</h2>
+<p class="sub">هنقولك أنهي خدمة مناسبة ليك ودرجة الاستعجال — في ثواني.</p>
+<div class="sym-grid" id="symGrid"></div>
+<div class="sym-result" id="symResult"></div>
+<p class="disclaimer">⚠️ إرشادات أولية لاختيار الخدمة المناسبة، ومش بديل عن التشخيص الطبي. لو عندك نزيف لا يتوقف أو صعوبة تنفس، توجه للطوارئ فوراً.</p>
+</div></div></section>
+
+<section style="padding-top:0" id="booking"><div class="wrap">
+<div class="sec-head"><span class="chip">الحجز أونلاين</span><h2>احجز موعدك في أقل من دقيقة</h2><p>هيوصلك تأكيد على واتساب، وتذكير قبل الموعد بساعتين.</p></div>
+<div class="book-grid">
+<form class="panel" id="bookForm"><h3>📅 بيانات الحجز</h3>
+<div class="two">
+<div class="field"><label for="pname">الاسم بالكامل</label><input id="pname" required placeholder="مثال: محمد علي"></div>
+<div class="field"><label for="pphone">رقم الموبايل (واتساب)</label><input id="pphone" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+</div>
+<div class="two">
+<div class="field"><label for="pservice">الخدمة</label><select id="pservice"></select></div>
+<div class="field"><label for="pdate">اليوم</label><input id="pdate" type="date" required></div>
+</div>
+<div class="field"><label>المواعيد المتاحة</label><div class="slots" id="slots"></div></div>
+<div class="field"><label for="pnote">ملاحظات (اختياري)</label><textarea id="pnote" rows="2" placeholder="اكتب أعراضك باختصار…"></textarea></div>
+<button class="btn btn-teal" type="submit" style="width:100%;justify-content:center">تأكيد الحجز ✓</button>
+<p style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:.7rem">أو احجز مباشرة من <a href="https://wa.me/201224188541" target="_blank" rel="noopener" style="color:#16a34a;font-weight:800">واتساب</a></p>
+</form>
+<div class="panel"><h3>📍 معلومات العيادة</h3><ul class="info-list">
+<li><span class="ico">🕐</span><div><b>مواعيد العمل</b><span>السبت – الخميس: 1 ظهراً حتى 5 عصراً · الجمعة إجازة</span></div></li>
+<li><span class="ico">📍</span><div><b>الفرع الرئيسي — ميدان الجيزة</b><span>98 شارع الصناديلي، ميدان الجيزة</span></div></li><li><span class="ico">📍</span><div><b>فرع بولاق الدكرور</b><span>شارع علي جاب الله، متفرع من شارع ترعة زنين، أمام صيدلية دعاء</span></div></li>
+<li><span class="ico">📞</span><div><b>للحجز والاستفسار</b><span dir="ltr">01224188541</span><br><span dir="ltr">0235735946</span><br><span>بولاق الدكرور: </span><span dir="ltr">0233266065</span></div></li>
+<li><span class="ico">💳</span><div><b>طرق الدفع</b><span>كاش · فيزا · محافظ إلكترونية · تأمين طبي</span></div></li>
+<li><span class="ico">🚨</span><div><b>حالات عاجلة</b><span>نزيف أنف أو جسم غريب بالأذن؟ اتصل بينا فوراً وهنستقبلك في نفس اليوم.</span></div></li>
+</ul></div>
+</div></div></section>
+
+<section style="padding-top:0" id="dashboard"><div class="wrap">
+<div class="sec-head"><span class="chip">للطاقم الطبي</span><h2>لوحة تحكم الطبيب</h2><p>كل حجوزات اليوم وملفات المرضى قدامك لحظة بلحظة — من غير دفتر ولا مكالمات.</p></div>
+<div class="dash">
+<div class="dash-head"><h2>أهلاً، د. زكريا 👋</h2><span class="live"><i></i> مباشر — حجوزات اليوم</span></div>
+<div class="kpis">
+<div class="kpi"><b>18</b><span>موعد النهاردة</span></div>
+<div class="kpi"><b>11</b><span>تم الكشف</span></div>
+<div class="kpi"><b>5</b><span>في الانتظار</span></div>
+<div class="kpi"><b>2</b><span>حجز جديد أونلاين</span></div>
+<div class="kpi"><b>4.9 ★</b><span>تقييم هذا الشهر</span></div>
+</div>
+<div class="dash-cols">
+<div class="dash-card"><h4>📊 حجوزات الأسبوع</h4><div class="bars" id="bars"></div><div style="height:1.8rem"></div><p style="color:#a8c8d4;font-size:.88rem">أعلى يوم: الخميس — مواعيد العمل 1 ظهراً حتى 5 عصراً.</p></div>
+<div class="dash-card"><h4>🗓️ مواعيد النهاردة</h4>
+<table><tr><th>الوقت</th><th>المريض</th><th>الخدمة</th><th>الحالة</th></tr>
+<tr><td>1:00 م</td><td>أ. محمود</td><td>متابعة جيوب أنفية</td><td><span class="st ok">تم</span></td></tr>
+<tr><td>1:30 م</td><td>س. هبة</td><td>قياس سمع</td><td><span class="st ok">تم</span></td></tr>
+<tr><td>2:00 م</td><td>طفل — يوسف</td><td>التهاب أذن وسطى</td><td><span class="st wait">انتظار</span></td></tr>
+<tr><td>2:30 م</td><td>م. كريم</td><td>كشف جديد</td><td><span class="st wait">انتظار</span></td></tr>
+<tr><td>3:00 م</td><td>ن. سارة</td><td>حساسية أنف</td><td><span class="st new">أونلاين</span></td></tr>
+<tr><td>3:30 م</td><td>ع. حسن</td><td>طنين أذن</td><td><span class="st new">أونلاين</span></td></tr>
+</table></div>
+</div></div></div></section>
+
+<section style="padding-top:0"><div class="wrap">
+<div class="sec-head"><span class="chip">آراء المرضى</span><h2>مرضانا بيقولوا إيه؟</h2></div>
+<div class="grid">
+<div class="review"><div class="stars">★★★★★</div><p>«كنت بعاني من الجيوب الأنفية سنين، وبعد المنظار والعلاج الصح بقيت أتنفس طبيعي. الحجز أونلاين وفّر عليا الانتظار.»</p><b>أستاذ محمود — مريض جيوب أنفية</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>«ابني كان عنده التهاب أذن متكرر، الدكتور شرح لنا كل حاجة بهدوء وتابع معانا على واتساب لحد ما خف تماماً.»</p><b>أم يوسف — أنف وأذن الأطفال</b></div>
+<div class="review"><div class="stars">★★★★★</div><p>«قياس السمع كان دقيق والتقرير وصلني على الموبايل. تجربة محترمة من أول الحجز لحد المتابعة.»</p><b>الحاجة سعاد — فحص سمع</b></div>
+</div>
+<div style="max-width:760px;margin:56px auto 0">
+<div class="sec-head" style="margin-bottom:26px"><span class="chip">أسئلة شائعة</span><h2>قبل ما تيجي</h2></div>
+<div id="faqList"></div></div>
+<div class="cta-band" style="margin-top:64px"><h2>جاهز تسمع وتتنفس أحسن؟</h2><p>احجز موعدك دلوقتي، أو كلمنا واتساب وهنرد عليك في أسرع وقت.</p>
+<div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+<a class="btn" style="background:#fff;color:var(--navy)" href="#booking">📅 احجز موعد</a>
+<a class="btn btn-wa" href="https://wa.me/201224188541" target="_blank" rel="noopener">💬 واتساب</a>
+</div></div>
+</div></section>
+
+<footer><div class="wrap foot">
+<div><b>عيادة الأنف والأذن والحنجرة</b><br>د. زكريا فايق<br>98 شارع الصناديلي، ميدان الجيزة</div>
+<div><b>روابط سريعة</b><br><a href="#services">الخدمات</a> · <a href="#booking">الحجز</a> · <a href="#checker">فحص الأعراض</a></div>
+<div><b>تواصل</b><br><span dir="ltr">01224188541</span><br><span dir="ltr">0235735946</span><br>بولاق الدكرور: <span dir="ltr">0233266065</span><br>98 شارع الصناديلي، ميدان الجيزة</div>
+</div></footer>
+
+<a class="wa-float" href="https://wa.me/201224188541" target="_blank" rel="noopener" aria-label="واتساب العيادة">💬</a>
+<nav class="bottom-nav">
+<div class="on"><span>🏠</span>الرئيسية</div>
+<div onclick="location.hash='services'"><span>🩺</span>الخدمات</div>
+<div onclick="location.hash='booking'"><span>📅</span>احجز</div>
+<div onclick="location.hash='checker'"><span>🔎</span>أعراضي</div>
+</nav>
+
+<div class="modal" id="modal"><div class="modal-box">
+<div class="big">✅</div><h3>تم استلام حجزك!</h3><p id="modalText"></p>
+<a class="btn btn-wa" id="modalWa" href="#" target="_blank" rel="noopener" style="justify-content:center;width:100%">أكّد الحجز على واتساب 💬</a>
+<button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:.6rem" onclick="closeModal()">تمام</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WA="201224188541";
+const services=[
+{ico:"👃",name:"الجيوب الأنفية والحساسية",desc:"تشخيص وعلاج التهاب الجيوب الأنفية وحساسية الأنف بالمنظار، وخطط علاج طويلة المدى.",price:"الكشف من 300 ج"},
+{ico:"👂",name:"قياس السمع والطنين",desc:"قياس سمع دقيق بأحدث الأجهزة، وتقييم وعلاج طنين الأذن وضعف السمع.",price:"قياس السمع من 250 ج"},
+{ico:"🔬",name:"مناظير الأنف والحنجرة",desc:"فحص بالمنظار المرن بدون ألم لتشخيص الأحبال الصوتية والبلعوم والجيوب الأنفية.",price:"بالحجز المسبق"},
+{ico:"🧒",name:"أنف وأذن الأطفال",desc:"التهاب الأذن الوسطى، اللحمية، اللوز، وتأخر الكلام المرتبط بالسمع.",price:"الكشف من 300 ج"},
+{ico:"🌀",name:"الدوار وعدم الاتزان",desc:"تقييم أسباب الدوار المرتبطة بالأذن الداخلية وعلاجها والمتابعة.",price:"الكشف من 350 ج"},
+{ico:"😴",name:"الشخير وانقطاع النفس",desc:"تقييم الشخير وتوقف التنفس أثناء النوم وعلاجه جراحياً أو تحفظياً.",price:"استشارة متخصصة"},
+{ico:"🩹",name:"تنظيف الأذن والشمع",desc:"إزالة الشمع والأجسام الغريبة بأمان تحت الميكروسكوب.",price:"من 200 ج"},
+{ico:"🏥",name:"العمليات والمتابعة",desc:"استئصال اللوز واللحمية وتقويم الحاجز الأنفي، مع متابعة ما بعد العملية.",price:"حسب الحالة"}];
+document.getElementById('svcGrid').innerHTML=services.map(s=>`<article class="svc"><a class="book-link" href="#booking" onclick="pickService('${s.name}')">احجز ←</a><div class="ico">${s.ico}</div><h3>${s.name}</h3><p>${s.desc}</p><div class="price">${s.price}</div></article>`).join('');
+const sel=document.getElementById('pservice');
+sel.innerHTML=services.map(s=>`<option>${s.name}</option>`).join('')+`<option>كشف عام / مش متأكد</option>`;
+function pickService(name){sel.value=name;toast('تم اختيار: '+name);}
+const symptoms=[
+{t:"انسداد أنف مستمر",svc:"الجيوب الأنفية والحساسية",urgent:false},
+{t:"عطس وحكة وحساسية",svc:"الجيوب الأنفية والحساسية",urgent:false},
+{t:"ضعف أو فقدان سمع",svc:"قياس السمع والطنين",urgent:true},
+{t:"طنين / صفير في الأذن",svc:"قياس السمع والطنين",urgent:false},
+{t:"ألم في الأذن",svc:"أنف وأذن الأطفال",urgent:true},
+{t:"دوار ودوخة",svc:"الدوار وعدم الاتزان",urgent:true},
+{t:"شخير عالي",svc:"الشخير وانقطاع النفس",urgent:false},
+{t:"التهاب حلق متكرر",svc:"مناظير الأنف والحنجرة",urgent:false},
+{t:"بحة في الصوت",svc:"مناظير الأنف والحنجرة",urgent:true},
+{t:"نزيف من الأنف",svc:"كشف عام / مش متأكد",urgent:true},
+{t:"شمع متراكم",svc:"تنظيف الأذن والشمع",urgent:false},
+{t:"طفلي بيشد ودنه",svc:"أنف وأذن الأطفال",urgent:true}];
+const chosen=new Set(),symGrid=document.getElementById('symGrid');
+symGrid.innerHTML=symptoms.map((s,i)=>`<button type="button" class="sym" data-i="${i}">${s.t}</button>`).join('');
+symGrid.addEventListener('click',e=>{const b=e.target.closest('.sym');if(!b)return;const i=+b.dataset.i;chosen.has(i)?chosen.delete(i):chosen.add(i);b.classList.toggle('on');renderSym();});
+function renderSym(){const box=document.getElementById('symResult');
+if(!chosen.size){box.className='sym-result';box.innerHTML='';return;}
+const picks=[...chosen].map(i=>symptoms[i]),counts={};
+picks.forEach(p=>counts[p.svc]=(counts[p.svc]||0)+1);
+const best=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0],urgent=picks.some(p=>p.urgent);
+box.className='sym-result show';
+box.innerHTML=`<b style="font-size:1.1rem">الخدمة الأنسب ليك: ${best}</b><p style="color:#c9e4ec;margin:.4rem 0 1rem">${urgent?'<span class="warn">⏰ يُفضل تحجز في أقرب موعد متاح (خلال 24–48 ساعة).</span>':'تقدر تحجز في الموعد اللي يناسبك خلال الأسبوع.'}</p><a class="btn btn-teal" href="#booking" onclick="pickService('${best}')">احجز ${best} ←</a>`;}
+const slotTimes=["1:00 م","1:30 م","2:00 م","2:30 م","3:00 م","3:30 م","4:00 م","4:30 م"];
+let chosenSlot="";
+function renderSlots(){document.getElementById('slots').innerHTML=slotTimes.map((t,i)=>{
+const full=(i*7+new Date(document.getElementById('pdate').value||Date.now()).getDate())%5===0;
+return `<button type="button" class="slot ${full?'full':''} ${t===chosenSlot?'on':''}" ${full?'disabled':''} data-t="${t}">${t}</button>`;}).join('');}
+document.getElementById('slots').addEventListener('click',e=>{const b=e.target.closest('.slot:not(.full)');if(!b)return;chosenSlot=b.dataset.t;renderSlots();});
+const dateInput=document.getElementById('pdate');
+dateInput.min=new Date().toISOString().split('T')[0];dateInput.value=dateInput.min;
+dateInput.addEventListener('change',()=>{chosenSlot="";renderSlots();});renderSlots();
+document.getElementById('bookForm').addEventListener('submit',e=>{e.preventDefault();
+const name=document.getElementById('pname').value.trim(),phone=document.getElementById('pphone').value.trim();
+if(!/^01[0-9]{9}$/.test(phone.replace(/\s/g,''))){toast('⚠️ اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)');return;}
+if(!chosenSlot){toast('⚠️ اختار موعد من المواعيد المتاحة');return;}
+const day=new Date(dateInput.value).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('modalText').innerHTML=`أهلاً <b>${name}</b>، حجزك لـ<b>${sel.value}</b><br>يوم ${day} الساعة ${chosenSlot}.<br>هنبعتلك تأكيد وتذكير على واتساب.`;
+document.getElementById('modalWa').href=`https://wa.me/${WA}?text=${encodeURIComponent(`أهلاً، أنا ${name}. عاوز أأكد حجز ${sel.value} يوم ${day} الساعة ${chosenSlot}.`)}`;
+document.getElementById('modal').classList.add('show');});
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal();});
+const week=[["السبت",62],["الأحد",74],["الاثنين",58],["الثلاثاء",80],["الأربعاء",70],["الخميس",96]];
+document.getElementById('bars').innerHTML=week.map(([d,v])=>`<div class="bar" style="height:${v}%"><small>${d}</small></div>`).join('');
+const faqs=[
+["هل لازم أحجز قبل ما آجي؟","الحجز بيضمن لك دخول في موعدك من غير انتظار. الحالات العاجلة بنستقبلها في نفس اليوم حسب الإمكانية — كلمنا واتساب."],
+["الكشف بياخد وقت قد إيه؟","من 15 لـ 25 دقيقة غالباً، وبيشمل الفحص بالمنظار عند الحاجة وشرح خطة العلاج."],
+["هل بتتعاملوا مع تأمين طبي؟","أيوه، بنتعامل مع أغلب شركات التأمين — ابعتلنا صورة الكارنيه على واتساب قبل الزيارة للتأكد."],
+["إزاي ألغي أو أغيّر موعدي؟","من رسالة التأكيد على واتساب أو بمكالمة واحدة، قبل الموعد بـ 3 ساعات على الأقل."]];
+document.getElementById('faqList').innerHTML=faqs.map(([q,a])=>`<div class="faq"><button type="button">${q}<span>＋</span></button><div class="ans">${a}</div></div>`).join('');
+document.getElementById('faqList').addEventListener('click',e=>{const b=e.target.closest('.faq button');if(b)b.parentElement.classList.toggle('open');});
+let toastTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
+</script>
+</body>
+</html>
